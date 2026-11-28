@@ -113,8 +113,9 @@ export function buildWordTable(names, framework) {
     const words = wordsOf(name).map((word) => word.toLowerCase());
     // Its start: the word that says what it is, after packs, brands and numbers
     // ("מארז 4 יוגורט…", "פילדלפיה גבינת שמנת"). Brands go only in `any`.
-    const { at } = productWord(name, tabOf);
-    if (isWord(words[at])) {
+    // (None when the name was sorted by a sign in it, not a word: a grape, a perfume.)
+    const at = productWord(name, tabOf)?.at;
+    if (at !== undefined && isWord(words[at])) {
       const pair = isWord(words[at + 1] ?? '') ? `${words[at]} ${words[at + 1]}` : null;
       if (pair) count(pairs, pair, aisle, weight);
       const bare = !words.slice(at + 1).some(isWord);

@@ -5,7 +5,7 @@
 // where each one is, and turn its full price file into a small JSON file. The app
 // downloads only the branches near the phone. Everything goes into ./out:
 //   out/branches.json        every branch: chain, name, city, address, place on the map
-//   out/chains/<key>.json    a chain's products: [barcode, name, by weight]
+//   out/chains/<key>.json    a chain's products: [barcode, name, by weight, aisle (index into its `aisles`)]
 //   out/branches/<id>.json   a branch's prices, in its chain's product order (0: not sold)
 //   out/groceries.json       every grocery on OpenStreetMap, for the app's map
 //   out/places.json          the cities' centers found so far
@@ -19,6 +19,7 @@ import { XMLParser } from 'fast-xml-parser';
 import fs from 'node:fs/promises';
 import { PassThrough } from 'node:stream';
 import { gunzipSync, inflateRawSync } from 'node:zlib';
+import { writeAisles } from './categories/classify.mjs';
 import { writeWordTable } from './categories/word-table.mjs';
 
 const config = JSON.parse(await fs.readFile(new URL('./config.json', import.meta.url), 'utf8'));
@@ -1501,6 +1502,16 @@ await fs.writeFile(
     ]),
   })
 );
+// Each product's aisle, in its chain's file (categories/classify.mjs): what the app
+// shows it under. Without it the app sorts products by their names, as before.
+try {
+  const framework = JSON.parse(await fs.readFile(new URL('./categories/framework.json', import.meta.url), 'utf8'));
+  report.aisles = await writeAisles(OUT, framework);
+  console.log('Aisles:', report.aisles);
+} catch (error) {
+  report.aisles = { error: error.message };
+  console.log(`Aisles: ✗ ${error.message}`);
+}
 // The word table (words.json): which aisle each word of a product name points to,
 // from every chain's products (categories/word-table.mjs). Last night's if it fails.
 try {
