@@ -68,6 +68,7 @@ export const Words = {
     [/ויטמין|אומגה|תוסף|מגנזיום|סידן|ברזל|פרוביוטי/, 'hygiene'], 'coffee-tea',
   ],
   'אבקת': [
+    [/לשיער|הבהרה|צבע לשיער/, 'hair'],
     [/כביסה|אריאל|מקסימה|וניש|הלבנה|להסרת|סנו|פלא/, 'laundry'],
     [/מדיח|כלים/, 'dishwashing'],
     [/ניקוי/, 'home-cleaners'],
@@ -110,7 +111,7 @@ export const Words = {
   'שזיף': [[/מיובש|ללא גלעין/, 'nuts-dried-fruit'], 'fruit'],
   'ענבים': [[/שוקולד/, 'chocolate-candy'], 'fruit'],
   'תמר': [[/כבוש|מגהול|מג.הול|דקלה|מיובש|ללא חרצן|\d+\s*גר/, 'nuts-dried-fruit'], 'fruit'],
-  'אוכמניות': [[/שוקו/, 'chocolate-candy'], [/מיובש|חמוציות|\d+\s*גר/, 'nuts-dried-fruit'], 'fruit'],
+  'אוכמניות': [[/שוקו/, 'chocolate-candy'], [/מחית|ריבה|ריבת|ממרח|רוטב|מלית/, 'spreads'], [/מיובש|חמוציות|מסוכר/, 'nuts-dried-fruit'], 'fruit'],
   'עלי': [[/גפן/, 'canned'], [/בייבי|חסה|תרד|רוקט|שטופים/, 'vegetables'], 'herbs-mushrooms'],
   'לבבות': [[/דקל|ארטישוק/, 'canned'], 'vegetables'],
   'אפונה': [[/יבשה|מיה|גרוסה/, 'legumes'], [/קפוא/, 'frozen-veg-fruit'], 'canned'],
@@ -122,7 +123,7 @@ export const Words = {
   'לחמניות': 'rolls',
   'עוגת': 'cakes-pastries',
   'מאפה': 'cakes-pastries',
-  'וופל': [[/בלגי|חם/, 'cakes-pastries'], 'cookies'],
+  'וופל': [[/צ.?יפס|תפו/, 'salty-snacks'], [/בלגי|חם/, 'cakes-pastries'], 'cookies'],
   'בורקס': 'frozen-meals',
   'פרוסות': [[/טוסט|לחם/, 'bread'], [/גבינ/, 'yellow-cheese'], [/נקניק|פסטרמה|הודו/, 'packaged-cold-cuts'], 'other'],
 
@@ -197,7 +198,7 @@ export const Words = {
   'אטריות': 'rice-pasta-grains',
   'אורז': [[/פריכיות|פצפוצי/, 'salty-snacks'], 'rice-pasta-grains'],
   'קמח': 'flour-sugar',
-  'שעועית': [[/לבנה.*(מושרית|ברוטב|יכין)|ברוטב|שימורי|צילי|ירוקה.*(קפוא|חתוכה)/, 'canned'], [/ירוקה|צהובה/, 'vegetables'], 'legumes'],
+  'שעועית': [[/לבנה.*(מושרית|ברוטב|יכין)|ברוטב|שימורי|במי מלח|קופסא|קופסת|צילי|ירוקה.*(קפוא|חתוכה)/, 'canned'], [/ירוקה|צהובה/, 'vegetables'], 'legumes'],
   'עדשים': 'legumes',
   'עדשות': [[/LIGHT|מגע|\d\.\d\d/, 'other'], 'legumes'],
   'שימורי': 'canned',
@@ -263,7 +264,7 @@ export const Words = {
   'ספוג': [[/רחצה|גוף|מקלחת/, 'body-soap'], 'cleaning-tools'],
   'דלי': [[/פופקורן/, 'tableware-cookware'], 'cleaning-tools'],
   'מטליות': [[/לחות.*(תינוק|לתינוק)/, 'diapers-wipes'], 'cleaning-tools'],
-  'מגבונים': [[/תינוק|לתינוק|בייבי|האגיס|טיטולים/, 'diapers-wipes'], [/ניקוי|חיטוי|משקפי/, 'home-cleaners'], 'diapers-wipes'],
+  'מגבונים': [[/תינוק|לתינוק|בייבי|האגיס|טיטולים/, 'diapers-wipes'], [/ניקוי|חיטוי|משקפי/, 'home-cleaners'], [/למבוגר|מבוגרים/, 'hygiene'], 'diapers-wipes'],
   'כפפות': 'cleaning-tools',
   'סנו': [[/נייר|אפייה|ניילון|שקיות/, 'foil-wrap'], [/דוחה/, 'other'], 'home-cleaners'],
   'מתקן': [[/כביסה/, 'laundry'], 'tableware-cookware'],
@@ -327,7 +328,7 @@ export const Words = {
   'כוס': [[/אימון|תינוק/, 'baby-care'], 'tableware-cookware'],
   'בקבוק': [[/מים חמים/, 'home-textiles'], [/תינוק|האכלה|פטמה/, 'baby-care'], 'tableware-cookware'],
   'מגש': [[/\d+\s*יח|שקוף|חד|אלומיניום|קרטון/, 'disposable-tableware'], 'tableware-cookware'],
-  'כף': 'tableware-cookware',
+  'כף': [[/שקוף|\d{2,}\s*יח|חד/, 'disposable-tableware'], 'tableware-cookware'],
   'סכין': [[/שקוף|\d+\s*יח|חד/, 'disposable-tableware'], 'tableware-cookware'],
   'סיר': 'tableware-cookware',
   'קערה': 'tableware-cookware',
@@ -422,7 +423,7 @@ Object.assign(Words, {
   'קציצות': [[/דג|אמנון/, 'frozen-meat-fish'], 'frozen-meat-fish'],
   'פרגיות': 'butcher',
   'פרגית': [[/ממולאת/, 'fresh-pasta-meals'], 'butcher'],
-  'לב': 'butcher',
+  'לב': [[/שוקולד|ביסקו|עוגי|ממתק|בלון|קישוט|כרית|צורת|מיילר|מגנט|לבבות/, 'skip'], 'butcher'],
   'מקרל': [[/מעושן/, 'meat-counter'], 'canned'],
   'אוסובוקו': 'butcher',
   'נתח': [[/טבעול|צמחוני/, 'frozen-meals'], [/סלמון|דג/, 'frozen-meat-fish'], 'butcher'],
@@ -952,7 +953,7 @@ Object.assign(Words, {
   'נורדיק': 'water', 'פסטו': 'sauces', 'צנונית': 'vegetables', 'מטרפה': 'tableware-cookware', 'בוצר': 'tableware-cookware',
   'אפקטיב': 'laundry', 'גבטה': 'bread', 'ליידי': 'deodorant', 'גיוזה': 'frozen-meals', 'מזגן': 'batteries-bulbs', 'פרג': 'baking',
   'סטיק': [[/הגנה|פנים/, 'skincare-cosmetics'], 'deodorant'], 'באנר': 'party-seasonal', 'שפיץ': 'butcher', 'פלטה': 'tableware-cookware',
-  'דולצה': 'cookies', 'קינוחית': 'disposable-tableware', 'בלונים': 'party-seasonal', 'פרח': 'flowers-plants', 'פמוט': 'candles',
+  'דולצה': [[/אדט|אדפ|גבאנה|(^|\s)בלו|לייט ?בלו/, 'skincare-cosmetics'], [/גוסטו|קפסולות/, 'coffee-tea'], 'cookies'], 'קינוחית': 'disposable-tableware', 'בלונים': 'party-seasonal', 'פרח': 'flowers-plants', 'פמוט': 'candles',
   'קישואים': 'vegetables', 'קולב': 'home-textiles', 'חילבה': 'spices', 'סרוולט': 'packaged-cold-cuts', 'אייפון': 'batteries-bulbs',
   'פרוש': 'home-cleaners', 'מוסקו': 'home-cleaners', 'כוסיות': 'disposable-tableware', 'טבעול': 'frozen-meals', 'לואקר': 'cookies',
   'תרחיץ': 'skincare-cosmetics', 'תחבושת': 'hygiene', 'ליצי': 'soft-drinks', 'סנובון': 'home-cleaners', 'אשכולית': 'fruit',
@@ -1089,11 +1090,13 @@ export function aisleOf(rawName, weighted, tabOf) {
   const food = FoodTabs.has(tabOf(aisle)) || ['spices', 'baking', 'savory-snacks', 'sweets-hot-drinks', 'drinks'].includes(tabOf(aisle));
   // Beer wherever its first word put it (a bottle, a can), but not a glass or yeast.
   // (Short names as whole words: "מוסטלה" is a baby cream, not Stella.)
-  if (aisle !== 'beer-spirits' && aisle !== 'clothing' && has(/בירה|פילזנר|וויסבייר|טובורג|הייניקן|גולדסטאר|קרלסברג|פאולנר|אסטרייה|באדוויזר|(^|\s)(קורונה|סטלה|גינס|לאגר|שנדי)(\s|$)/)
+  if (aisle !== 'beer-spirits' && aisle !== 'clothing' && aisle !== 'toys-stationery' && has(/בירה|פילזנר|וויסבייר|טובורג|הייניקן|גולדסטאר|קרלסברג|פאולנר|אסטרייה|באדוויזר|(^|\s)(קורונה|סטלה|גינס|לאגר|שנדי)(\s|$)/)
     && !has(/כוס|כוסות|פותחן|שמרי|שמרים|בטעם בירה|בירה שחורה|ארגז|מאלט/)) return 'beer-spirits';
   if (has(/מאלט|בירה שחורה/) && food) return 'soft-drinks';
   // Laundry wherever its first word put it ("בייבי … מרכך למייבש הכביסה").
   if (tabOf(aisle) !== 'cleaning' && has(/לכביסה|בכביסה|מרכך כביסה|למייבש הכביסה|אבקת כביסה|ג.?ל כביסה/)) return 'laundry';
+  // Breaded fish ("נגיסי דג בציפוי פירורים") is the freezer's.
+  if (aisle === 'fish-counter' && has(/בציפוי|מצופה|פירורים|נגיסי|אצבעות דג/)) return 'frozen-meat-fish';
   // Cough drops are the pharmacy's, not candy.
   if (aisle === 'chocolate-candy' && has(/שיעול|לגרון|לכסני/)) return 'hygiene';
   // Dried fruit is with the nuts; dried peppers, herbs and mushrooms with the spices (dry
@@ -1142,12 +1145,13 @@ export function aisleOf(rawName, weighted, tabOf) {
   if (aisle === 'home-cleaners' && has(/שיער|לסירוק|קשרי|נגד חום|מסיכה|מסכה|ללא שטיפה/)) return 'hair';
   if (aisle === 'home-cleaners' && has(/(^|\s)דאו|אדידס|(^|\s)AP |דאודורנט/)) return 'deodorant';
   if (aisle === 'home-cleaners' && has(/לפנים|פנים|איפור|(^|\s)לק|מיסלרי|מעניק לחות|מקציף/)) return 'skincare-cosmetics';
-  if (care && has(/כביסה|לכביסה|מקסימה|ג.?ל \+ מרכך|ג.?ל מרוכז|כדוריות|קולון ג.?ל|סוד סבון|קמיל|פרסיל|מסיר כתמים|אריאל/)) return 'laundry';
+  if (care && has(/כביסה|לכביסה|מקסימה|ג.?ל \+ מרכך|ג.?ל מרוכז|כדוריות|קולון ג.?ל|סוד סבון|(^|\s)קמיל(\s|$)|פרסיל|מסיר כתמים|אריאל/)) return 'laundry';
   if (care && has(/אורנים|לניקוי משטח|רצפות|רצפה|דורגול|סופג ריחות|אקופרינד/)) return 'home-cleaners';
   // Things for babies among the dishes (spoons, bibs, plates): the baby aisle.
   if (aisle === 'tableware-cookware' && has(/לתינ|תינוק|נובי|בייבי|האכלה|מוצץ|מוצצ/)) return 'baby-care';
   // Plates, cups and cutlery that are thrown away.
-  if (aisle === 'tableware-cookware' && has(/מתכלה|חד.?פעמי|חדפ|ח.?פ |קנה סוכר|(צלחות|כוסות|כפיות|סכינים|מזלגות|קערות).*\b(10|20|25|30|40|50|100) ?יח/)) {
+  if (aisle === 'tableware-cookware' && (has(/מתכלה|חד.?פעמי|חדפ|ח.?פ |קנה סוכר/) ||
+    has(/(צלחות|צלחת|כוסות|כוס|כפיות|כפית|כפות|כף|סכינים|מזלגות|קערות|קעריות|גביעים|מרקיות)\D*([1-9]\d|[1-9]\d\d) ?יח/))) {
     return 'disposable-tableware';
   }
   // Pickled or cooked vegetables in a jar or tub, not fresh.
@@ -1198,7 +1202,7 @@ export function aisleOf(rawName, weighted, tabOf) {
 export function weighedAisle(aisle, name) {
   if (aisle === 'yellow-cheese' || aisle === 'soft-cheese') return 'cheese-counter';
   if (aisle === 'packaged-cold-cuts') return 'meat-counter';
-  if (aisle === 'canned' && matches(/זית|זיתים|מלפפון|כבוש|חמוצים/, name)) return 'olives-salads';
+  if (aisle === 'canned' && matches(/זית|זיתים|מלפפון|כבוש|חמוצים|עלי גפן|ממולא|פלפל/, name)) return 'olives-salads';
   if (aisle === 'hummus-salads') return 'olives-salads';
   return aisle;
 }
