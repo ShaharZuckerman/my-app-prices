@@ -265,6 +265,8 @@ export const KnownWords = {
   'פינו': [[/נואר|גרי|גריג|בלאן|מונייה/, 'wine'], [/קלאבמן|מרכך|זקן/, 'hair'], 'skip'],
   'באלאנס': [[/ניו|מידה|דגם/, 'clothing'], 'skip'], 'גופיית': 'clothing',
   'מנגטים': 'baking',
+  // Kit Kat (קיט קט), not a cat; "קיט" alone is a kit ("קיט למרק").
+  'קיט': [[/(^|\s)קט(\s|$)/, 'chocolate-candy'], [/למרק.*(פטם|עוף|בקר|הודו)/, 'butcher'], [/למרק/, 'vegetables'], 'skip'],
 
   // ── Batch 4 (words in 15–19 products) ──
   'קלאב': 'skip', 'קראנצי': 'skip', 'תיבה': 'skip', 'בק': 'skip', 'קרה': 'skip', 'X': 'skip', 'K': 'skip',

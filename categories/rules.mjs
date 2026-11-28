@@ -128,7 +128,7 @@ export const Words = {
 
   // Meat, poultry, fish
   'בשר': 'butcher',
-  'חזה': [[/הודו.*(ברביקיו|מעושן|צלוי|פרוס|%)|מעושן|פרוס/, 'packaged-cold-cuts'], 'butcher'],
+  'חזה': [[/הודו.*(ברביקיו|מעושן|צלוי|פרוס|%)|מעושן|פרוס|אווז/, 'packaged-cold-cuts'], 'butcher'],
   'עוף': [[/שניצל|קציצות|נאגטס|טוב/, 'frozen-meat-fish'], 'butcher'],
   'סטייק': [[/דג|טונה|סלמון/, 'fish-counter'], 'butcher'],
   'שניצל': [[/תירס|צמחוני|טבעול|סויה/, 'frozen-meals'], [/טרי/, 'butcher'], 'frozen-meat-fish'],
@@ -1120,7 +1120,7 @@ export function aisleOf(rawName, weighted, tabOf) {
   if (aisle === 'other' && has(/שוקולד|ליקריץ|סוכריות|גלי ממולא|קינדר/)) return 'chocolate-candy';
   if ((aisle === 'other' || care) && has(/דנטלי/)) return 'dental';
   if (aisle === 'water' && has(/מייק אפ|ביוטי|אדפ|אדט|פנים|מיסלרי|לחות|SPF|הגנה|נפח/)) return 'skincare-cosmetics';
-  if (aisle === 'coffee-tea' && has(/אריאל|כביסה|ג.?ל|קולון|פרסיל|סנו/)) return 'laundry';
+  if (aisle === 'coffee-tea' && has(/אריאל|כביסה|(^|\s)ג.?ל(\s|$)|קולון|פרסיל|(^|\s)סנו(\s|$)/)) return 'laundry';
   if (aisle === 'home-cleaners' && has(/שיער|לסירוק|קשרי|נגד חום|מסיכה|מסכה|ללא שטיפה/)) return 'hair';
   if (aisle === 'home-cleaners' && has(/(^|\s)דאו|אדידס|(^|\s)AP |דאודורנט/)) return 'deodorant';
   if (aisle === 'home-cleaners' && has(/לפנים|פנים|איפור|(^|\s)לק|מיסלרי|מעניק לחות|מקציף/)) return 'skincare-cosmetics';

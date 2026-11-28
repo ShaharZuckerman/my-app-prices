@@ -103,7 +103,7 @@ export const Corrections = {
   'שזיפים': [[/מיובש|ללא גלעין|אמריקא|מגולענ/, 'nuts-dried-fruit'], 'fruit'],
   'מרגז': 'butcher', 'שניצלונים': 'frozen-meat-fish', 'נאגטס': [[/תירס|ירקות|מן הצומח|טבעול/, 'frozen-meals'], 'frozen-meat-fish'],
   'סופגנייה': 'cakes-pastries', 'סופגניות': 'cakes-pastries', 'טורטייה': 'bread',
-  'גיל': 'yogurts-desserts', 'צהובה': 'yellow-cheese', 'גב.גאודה': 'yellow-cheese', 'ברייט': 'tofu-vegan',
+  'גיל': 'yogurts-desserts', 'צהובה': 'yellow-cheese', 'גב.גאודה': 'yellow-cheese',
   'תחליף': [[/סוכר/, 'flour-sugar'], [/ביצים/, 'baking'], 'tofu-vegan'],
   'סויה': [[/סיני|רוטב|ממרח סויה/, 'sauces'], 'tofu-vegan'],
   'אולד': [[/אמסטרדם/, 'yellow-cheese'], 'wine'],
@@ -142,7 +142,7 @@ export const Corrections = {
   'פלטת': [[/צלליות|סומק|איפור|הייליטר|ברונזר|קונטור|שפתונ/, 'skincare-cosmetics'], 'tableware-cookware'],
   'ארדל': cosmetics, 'אסתי': cosmetics, 'לנקום': cosmetics, 'HY-GLAM': cosmetics, 'HY-GLAM-קונסילר': 'skincare-cosmetics',
   'צלליות': 'skincare-cosmetics', 'פאונדיישן': 'skincare-cosmetics', 'עור': cosmetics, 'ביודרמה': cosmetics,
-  'מימי': cosmetics, 'סאם': cosmetics, 'FRE': cosmetics, 'אוון': cosmetics, 'שיסיידו': cosmetics, 'ביוטי': cosmetics,
+  'מימי': cosmetics, 'FRE': cosmetics, 'אוון': cosmetics, 'שיסיידו': cosmetics, 'ביוטי': cosmetics,
   'מן': [[/אקספרט|פולס|אדפ|אדט|ברבר|לגבר|זקן/, 'skincare-cosmetics'], 'skip'],
   'מחזק': 'skincare-cosmetics', 'קיי': cosmetics,
   'סופהרב': 'hygiene', 'טינק': 'hygiene', 'נוטריקר': 'hygiene', 'אלטמן': 'hygiene', 'הדס': 'hygiene',
@@ -174,7 +174,7 @@ export const Corrections = {
   // Not groceries, kept in Other
   'תיק': 'other', 'כסא': 'other', 'כיסא': 'other', 'שולחן': 'other', 'מטריה': 'other', 'מטרייה': 'other',
   'עגלת': 'other', 'ארגז': 'other', 'צינור': 'other', 'מקלח': 'other', 'מראה': 'other', 'משקפי': 'other',
-  'קמפטאון': 'other', 'ויברטור': 'other', 'מילתא': 'other', 'די': 'other',
+  'קמפטאון': 'other', 'ויברטור': 'other', 'מילתא': 'other',
   'סיגריות': 'other', 'וינסטון': 'other', 'מרלבורו': 'other', 'פרלמנט': 'other', 'פאל': 'other', 'פאלמאל': 'other',
   'כאמל': 'other', 'קנט': 'other', 'טבק': 'other', 'סיג.טסלה': 'other', 'סיגQWEET': 'other',
 
