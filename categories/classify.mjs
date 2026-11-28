@@ -7,10 +7,12 @@
  *    chain (some chains cut names at 20 letters).
  * 2. A product no rule knows: the aisle its words point to, learned from the ones
  *    the rules sort (each word's aisles; all the name's words together), only
- *    when nearly sure (VoteSure).
+ *    when nearly sure (VoteSure). The same when the rules went by a word that's often
+ *    a taste, after a brand they don't know ("XYZ צ'דר"): the words' vote wins if
+ *    it's nearly sure and in another tab.
  */
 import fs from 'node:fs/promises';
-import { aisleOf, wordsOf } from './rules.mjs';
+import { aisleOf, productWord, weighedAisle, wordsOf } from './rules.mjs';
 
 // How sure the words must be to sort a product no rule knows.
 const VoteSure = 0.95;
@@ -32,7 +34,9 @@ export function classifyAll(products, framework) {
   const place = new Map(aisles.map((id, i) => [id, i]));
   const A = aisles.length;
 
-  const ruled = products.map(([name, weighted]) => aisleOf(name, !!weighted, tabOf) ?? undefined);
+  // (null: not a product, a coupon or a deposit: left unsorted.)
+  const ruled = products.map(([name, weighted]) => aisleOf(name, !!weighted, tabOf));
+  const weak = products.map(([name]) => productWord(name, tabOf)?.weak === true);
   // Each word's count per aisle (the last slot: its total), from the sorted ones.
   const counts = new Map();
   const prior = new Float64Array(A);
@@ -51,8 +55,8 @@ export function classifyAll(products, framework) {
   });
   const logPrior = Array.from(prior, (n) => Math.log((n + 1) / (sorted + A)));
 
-  return products.map(([name], i) => {
-    if (ruled[i] !== undefined) return ruled[i];
+  // The aisle all the name's words point to, if nearly sure.
+  const vote = (name) => {
     const score = logPrior.slice();
     let used = 0;
     for (const word of features(name)) {
@@ -66,7 +70,21 @@ export function classifyAll(products, framework) {
     let total = 0;
     for (const s of score) total += Math.exp(s - top);
     const best = score.indexOf(top);
+    // Not fruit or vegetables when the name tells a taste or is a drink: they're the
+    // flavor ("סן פלגרינו בטעם לימון", "XYZ תפוח 330 מ"ל").
+    if (tabOf(aisles[best]) === 'produce' && /בטעם|טעם|בניחוח|ניחוח|במילוי|\d ?(מ"?ל|ליטר|ל')/.test(name)) return null;
     return 1 / total >= VoteSure ? aisles[best] : null;
+  };
+
+  return products.map(([name, weighted], i) => {
+    if (ruled[i] === null) return null;
+    if (ruled[i] !== undefined && !weak[i]) return ruled[i];
+    const voted = vote(name);
+    const at = (aisle) => (weighted ? weighedAisle(aisle, name) : aisle);
+    if (ruled[i] !== undefined) return voted && tabOf(voted) !== tabOf(ruled[i]) ? at(voted) : ruled[i];
+    if (voted) return at(voted);
+    // Still not known: a bottle of 750 ml is wine ("גוזף דרוהין, ברואי 750 מ"ל").
+    return /(^|\D)750 ?מ/.test(name) ? 'wine' : null;
   });
 }
 

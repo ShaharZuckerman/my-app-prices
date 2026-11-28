@@ -128,7 +128,10 @@ chain) and writes its aisle into each `chains/<key>.json`: products are
 `[barcode, name, by weight, aisle]`, the aisle a place in the file's `aisles`
 (its tab in `tabs`; -1: not sorted). The app shows a store product under it.
 How: the rules (`rules.mjs`, with `corrections.mjs` tried first: words checked
-by hand against random samples of the products), then, for a name no rule knows,
-the aisle its words point to (learned from the sorted ones), only when nearly
-sure. About 91% of products are sorted; on random samples the category was right
-for about 94% of them.
+by hand against random samples of the products, then `known-words.mjs`: every
+word the rules didn't know, brands first, checked against all the products that
+have it), then, for a name no rule knows, the aisle its words point to (learned
+from the sorted ones), only when nearly sure. The words' vote also decides when the
+rules went by a word that's often a taste after a brand they don't know ("XYZ
+צ'דר"). Patterns treat a word's final letter and its inflected form alike
+(`hebrew.mjs`: "מעושן" finds "מעושנת"). About 94% of products are sorted.

@@ -18,6 +18,7 @@
  */
 
 import { corrected } from './corrections.mjs';
+import { matches } from './hebrew.mjs';
 
 /** Words that don't say what the product is: the next word decides. */
 export const Skip = new Set([
@@ -26,7 +27,7 @@ export const Skip = new Set([
 ]);
 
 /** Not products (coupons, deposits): left unsorted. */
-export const NotProducts = new Set(['קופון', 'משלוח', 'פיקדון']);
+export const NotProducts = new Set(['קופון', 'משלוח', 'פיקדון', 'פקדון', 'הנחה', 'תרומה', 'אונליין', 'איסוף', 'מבוטל', 'ליקוט']);
 
 // Shorthands for the rules below.
 const cheeseByKind = [
@@ -61,7 +62,11 @@ export const Words = {
   'תה': 'coffee-tea',
   'חליטת': 'coffee-tea',
   'קפה': 'coffee-tea',
-  'קפסולות': [[/קפה|אספרסו|קופאין|נספרסו/, 'coffee-tea'], [/כביסה/, 'laundry'], [/כלים/, 'dishwashing'], 'coffee-tea'],
+  'קפסולות': [
+    [/קפה|אספרסו|קופאין|נספרסו/, 'coffee-tea'], [/כביסה/, 'laundry'], [/כלים/, 'dishwashing'],
+    [/סרום|פנים|לעור|רטינול|סרמיד|קולגן|היאלורונ/, 'skincare-cosmetics'],
+    [/ויטמין|אומגה|תוסף|מגנזיום|סידן|ברזל|פרוביוטי/, 'hygiene'], 'coffee-tea',
+  ],
   'אבקת': [
     [/כביסה|אריאל|מקסימה|וניש|הלבנה|להסרת|סנו|פלא/, 'laundry'],
     [/מדיח|כלים/, 'dishwashing'],
@@ -1012,7 +1017,23 @@ const FoodTabs = new Set(['produce', 'bakery', 'meat-fish', 'deli-meats', 'deli-
 
 const Marks = /['’׳"״`]/g;
 // Words after which a name tells the flavor or coating, not the product.
-const FlavorWords = /^(בטעם|בטעמי|טעם|טעמי|ציפוי|בציפוי|מצופה|מצופים|במילוי|מילוי|ברוטב|בניחוח|ניחוח)$/;
+// ("עם" too: before the product's word, what comes with it: "מוגו מוגו מלון עם חתיכות
+// ג'לי".)
+const FlavorWords = /^(בטעם|בטעמי|טעם|טעמי|ציפוי|בציפוי|מצופה|מצופים|במילוי|מילוי|ברוטב|בניחוח|ניחוח|עם|בתוספת)$/;
+// Without: the next word is what the product hasn't ("ללא סוכר", "נטול קפאין").
+const Without = /^(ללא|בלי|לא|נטול|נטולת|נטולי)$/;
+// Words that are often a product's taste, not what it is ("ציטוס קראנץ' צ'דר
+// חלפיניו", "XYZ שוקולד"): after a brand no rule knows, the name's other words vote
+// too (classify.mjs). From the words that follow "בטעם" most in the chains' names.
+const Tastes = new Set([
+  'שוקולד', 'וניל', 'קרם', 'חלב', 'עוף', 'בשר', 'בקר', 'כבד', 'גבינה', 'גבינת', 'גבינות', 'צדר',
+  'שמנת', 'חמאה', 'חמאת', 'שוקו', 'דבש', 'קקאו', 'קפה', 'אגוזי', 'אגוזים', 'אגוז', 'ברביקיו',
+  'קרמל', 'ריבת', 'פיסטוק', 'קינמון', 'עוגיות', 'עוגה', 'קולה', 'בוטנים', 'שקדים', 'שומשום',
+  'מסטיק', 'צילי', 'פיצה', 'מייפל', 'נוגט', 'לוז', 'בייקון', 'סלמון', 'ברווז', 'רום', 'חלבה',
+  'סחלב', 'סוכר', 'כמהין', 'טופי', 'מוקה', 'יוגורט', 'סרטן', 'סוכריות', 'ופל', 'וופל', 'קפוצינו',
+  'קטשופ', 'חלפיניו', 'מלח', 'פפריקה', 'טירמיסו', 'לוטוס', 'מרציפן', 'פרלין', 'אספרסו', 'לאטה',
+  'תה', 'פסטרמה', 'סלמי', 'נקניק', 'טונה', 'מנטה', 'גלידה', 'בירה', 'יין', 'פופקורן', 'במבה',
+]);
 
 /** The words of a name, without marks. */
 export function wordsOf(name) {
@@ -1021,9 +1042,12 @@ export function wordsOf(name) {
   return name
     .replace(Marks, '')
     .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
-    // A number glued to a word is apart from it ("5תבניות", "חומוס40%טחינה").
+    // A number glued to a word is apart from it ("5תבניות", "חומוס40%טחינה"), and so is
+    // a word in Latin letters glued to a Hebrew one ("TMHשמלה").
     .replace(/(\d%?)(?=[א-ת])|([א-ת])(?=\d)/g, '$1$2 ')
-    .split(/[\s\-–]+/)
+    .replace(/([A-Za-z])(?=[א-ת])|([א-ת])(?=[A-Za-z])/g, '$1$2 ')
+    // Words joined by a sign are apart too ("גבינה+עובש", "חטיף/מארז", "(בד"ץ)").
+    .split(/[\s\-–—+/,;:()[\]{}|*]+/)
     .map((word) => word.replace(/^[.*,!]+|[.*,!]+$/g, ''))
     .filter(Boolean);
 }
@@ -1035,7 +1059,7 @@ function byWord(word, name) {
   if (typeof rule === 'string') return rule;
   for (const entry of rule) {
     if (typeof entry === 'string') return entry;
-    if (entry[0].test(name)) return entry[1];
+    if (matches(entry[0], name)) return entry[1];
   }
   return undefined;
 }
@@ -1047,112 +1071,117 @@ function byWord(word, name) {
  */
 export function aisleOf(rawName, weighted, tabOf) {
   const name = rawName.replace(Marks, '');
+  const has = (pattern) => matches(pattern, name);
   const found = productWord(rawName, tabOf);
   if (found === null) return null;
   let aisle = found?.aisle;
   if (aisle === undefined) {
     // No word known, but the name says it: a grape variety is wine, a perfume is cosmetics.
-    if (/סוביניון|שרדונה|קברנה|מרלו|שיראז|מלבק|פינו נואר|ריזלינג|גוורצטרמינר|טמפרניו|קיאנטי|רוזה \d|750 ?מ/.test(name)) return 'wine';
-    if (/אדפ|אדט|א\.ד\.[טפ]|או דה|EDP|EDT|בושם|לאשה \d|לגבר \d|SPF|מקדם הגנה/.test(name)) return 'skincare-cosmetics';
-    if (/כמוסות|טבליות|קפליות|ויטמין/.test(name)) return 'hygiene';
+    if (has(/סוביניון|שרדונה|קברנה|מרלו|שיראז|מלבק|פינו נואר|ריזלינג|גוורצטרמינר|טמפרניו|קיאנטי|רוזה \d/)) return 'wine';
+    if (has(/(אדום|לבן|רוזה) (חצי )?יבש|חצי יבש|מבעבע|מוסקטו|(^|\s)(ביאנקו|רוסו|טוסקנה)(\s|$)/)) return 'wine';
+    if (has(/אדפ|אדט|א\.ד\.[טפ]|או דה|EDP|EDT|בושם|לאשה \d|לגבר \d|SPF|מקדם הגנה/)) return 'skincare-cosmetics';
+    if (has(/כמוסות|טבליות|קפליות|ויטמין/)) return 'hygiene';
     return undefined;
   }
 
   const care = tabOf(aisle) === 'personal-care';
   const food = FoodTabs.has(tabOf(aisle)) || ['spices', 'baking', 'savory-snacks', 'sweets-hot-drinks', 'drinks'].includes(tabOf(aisle));
   // Beer wherever its first word put it (a bottle, a can), but not a glass or yeast.
-  if (aisle !== 'beer-spirits' && /בירה|פילזנר|וויסבייר|טובורג|הייניקן|קורונה|גולדסטאר|קרלסברג|סטלה|פאולנר|אסטרייה|גינס|לאגר|שנדי|באדוויזר/.test(name)
-    && !/כוס|כוסות|פותחן|שמרי|שמרים|בטעם בירה|בירה שחורה|ארגז|מאלט/.test(name)) return 'beer-spirits';
-  if (/מאלט|בירה שחורה/.test(name) && food) return 'soft-drinks';
+  // (Short names as whole words: "מוסטלה" is a baby cream, not Stella.)
+  if (aisle !== 'beer-spirits' && has(/בירה|פילזנר|וויסבייר|טובורג|הייניקן|גולדסטאר|קרלסברג|פאולנר|אסטרייה|באדוויזר|(^|\s)(קורונה|סטלה|גינס|לאגר|שנדי)(\s|$)/)
+    && !has(/כוס|כוסות|פותחן|שמרי|שמרים|בטעם בירה|בירה שחורה|ארגז|מאלט/)) return 'beer-spirits';
+  if (has(/מאלט|בירה שחורה/) && food) return 'soft-drinks';
   // Ice cream wherever its first word put it ("סניקרס גלידה", "מילקה שלגון").
-  if (food && aisle !== 'ice-cream' && /גלידה|גלידת|שלגון|ארטיק|קרמריה|גלידל|האגן|אסקימוס/.test(name) && !/בטעם גלידה|גביעי|ממתק|תערובת|אבקת/.test(name)) {
+  if (food && aisle !== 'ice-cream' && has(/גלידה|גלידת|שלגון|ארטיק|קרמריה|גלידל|האגן|אסקימוס/) && !has(/בטעם גלידה|גביעי|ממתק|תערובת|אבקת/)) {
     return 'ice-cream';
   }
   // Roasted peas and chickpeas by weight are a snack ("פיצוחים").
-  if (food && /פיצוחים|מנציס/.test(name)) return 'nuts-dried-fruit';
+  if (food && has(/פיצוחים|מנציס/)) return 'nuts-dried-fruit';
   // Iced coffee is a dairy drink, not coffee to make.
-  if (aisle === 'coffee-tea' && /קפה קר|אייס קפה|לאטה קר/.test(name)) return 'milk-cream';
-  if (aisle === 'water' && /דאו|דאור|דיאו/.test(name)) return 'deodorant';
+  if (aisle === 'coffee-tea' && has(/קפה קר|אייס קפה|לאטה קר/)) return 'milk-cream';
+  if (aisle === 'water' && has(/דאו|דאור|דיאו/)) return 'deodorant';
   // Food for pets.
-  if (food && /לכלב|לכלבים|לחתול|לחתולים|לגורים|לגור /.test(name)) return 'pet-food';
+  if (food && has(/לכלב|לכלבים|לחתול|לחתולים|לגורים|לגור /)) return 'pet-food';
   // Bought at the counter (by weight), or packed: the deli is only for the weighed ones.
   if (!weighted) {
     if (aisle === 'meat-counter') return 'packaged-cold-cuts';
-    if (aisle === 'cheese-counter') return /שמנת|לבנה|לאבנה|קוטג|צפתית|בולגרית|פטה|ריקוטה|מסקרפונה/.test(name) ? 'soft-cheese' : 'yellow-cheese';
-    if (aisle === 'olives-salads') return /זית|זיתים|מלפפונ|חמוצים|כבוש/.test(name) ? 'canned' : 'hummus-salads';
+    if (aisle === 'cheese-counter') return has(/שמנת|לבנה|לאבנה|קוטג|צפתית|בולגרית|פטה|ריקוטה|מסקרפונה/) ? 'soft-cheese' : 'yellow-cheese';
+    if (aisle === 'olives-salads') return has(/זית|זיתים|מלפפונ|חמוצים|כבוש/) ? 'canned' : 'hummus-salads';
   }
   // Fruit words in a drink's name ("פרי ניב תפוז סחוט", "קריסטל ענבים מוגז").
-  if (tabOf(aisle) === 'produce' && !weighted && /סחוט|מוגז|\d ?ליטר|\d ?ל'|מ"ל|\dמל|אייס טי|נקטר|משקה|תרכיז/.test(name)) return 'soft-drinks';
+  if (tabOf(aisle) === 'produce' && !weighted && has(/סחוט|מוגז|\d ?ליטר|\d ?ל'|מ"ל|\dמל|אייס טי|נקטר|משקה|תרכיז/)) return 'soft-drinks';
   // Spice brands' baking things; small appliances among the dishes; supplements and cosmetics elsewhere.
-  if (aisle === 'spices' && /פירורי לחם|פירורי|אבקת אפיה|אבקת אפייה|תערובת אפי/.test(name)) return 'baking';
-  if (aisle === 'tableware-cookware' && /בלנדר|מפזר חום|קומקום|סוללות|מיקסר|טוסטר|מטען|חשמלי|מאוורר/.test(name)) return 'batteries-bulbs';
-  if (aisle === 'tableware-cookware' && /מצעים|\d{3}\*\d{3}|אמבטיה סרוג|שטיח|מגבות/.test(name)) return 'home-textiles';
-  if (aisle === 'disposable-tableware' && /סכין חיתוך|נירוסטה|קרמיקה|זכוכית|פורצלן|קריסטל/.test(name)) return 'tableware-cookware';
-  if ((aisle === 'other' || food) && /כמוסות|טבליות|קפליות|ליפוזומ|ספירולינה|ביוטין|תחבושות|מגן תחתון|קרפרי/.test(name)) return 'hygiene';
-  if (aisle === 'other' && /ויטמין|אומגה/.test(name)) return 'hygiene';
-  if (aisle === 'other' && /שוקולד|ליקריץ|סוכריות|גלי ממולא|קינדר/.test(name)) return 'chocolate-candy';
-  if ((aisle === 'other' || care) && /דנטלי/.test(name)) return 'dental';
-  if (aisle === 'water' && /מייק אפ|ביוטי|אדפ|אדט|פנים|מיסלרי|לחות|SPF|הגנה|נפח/.test(name)) return 'skincare-cosmetics';
-  if (aisle === 'coffee-tea' && /אריאל|כביסה|ג.?ל|קולון|פרסיל|סנו/.test(name)) return 'laundry';
-  if (aisle === 'home-cleaners' && /שיער|לסירוק|קשרי|נגד חום|מסיכה|מסכה|ללא שטיפה/.test(name)) return 'hair';
-  if (aisle === 'home-cleaners' && /(^|\s)דאו|אדידס|(^|\s)AP |דאודורנט/.test(name)) return 'deodorant';
-  if (aisle === 'home-cleaners' && /לפנים|פנים|איפור|(^|\s)לק|מיסלרי|מעניק לחות|מקציף/.test(name)) return 'skincare-cosmetics';
-  if (care && /כביסה|לכביסה|מקסימה|ג.?ל \+ מרכך|ג.?ל מרוכז|כדוריות|קולון ג.?ל|סוד סבון|קמיל|פרסיל|מסיר כתמים|אריאל/.test(name)) return 'laundry';
-  if (care && /אורנים|לניקוי משטח|רצפות|רצפה|דורגול|סופג ריחות|אקופרינד/.test(name)) return 'home-cleaners';
+  if (aisle === 'spices' && has(/פירורי לחם|פירורי|אבקת אפיה|אבקת אפייה|תערובת אפי/)) return 'baking';
+  if (aisle === 'tableware-cookware' && has(/בלנדר|מפזר חום|קומקום|סוללות|מיקסר|טוסטר|מטען|חשמלי|מאוורר/)) return 'batteries-bulbs';
+  if (aisle === 'tableware-cookware' && has(/מצעים|\d{3}\*\d{3}|אמבטיה סרוג|שטיח|מגבות/)) return 'home-textiles';
+  if (aisle === 'disposable-tableware' && has(/סכין חיתוך|נירוסטה|קרמיקה|זכוכית|פורצלן|קריסטל/)) return 'tableware-cookware';
+  if ((aisle === 'other' || food) && has(/כמוסות|טבליות|קפליות|ליפוזומ|ספירולינה|ביוטין|תחבושות|מגן תחתון|קרפרי/)) return 'hygiene';
+  if (aisle === 'other' && has(/ויטמין|אומגה/)) return 'hygiene';
+  if (aisle === 'other' && has(/שוקולד|ליקריץ|סוכריות|גלי ממולא|קינדר/)) return 'chocolate-candy';
+  if ((aisle === 'other' || care) && has(/דנטלי/)) return 'dental';
+  if (aisle === 'water' && has(/מייק אפ|ביוטי|אדפ|אדט|פנים|מיסלרי|לחות|SPF|הגנה|נפח/)) return 'skincare-cosmetics';
+  if (aisle === 'coffee-tea' && has(/אריאל|כביסה|ג.?ל|קולון|פרסיל|סנו/)) return 'laundry';
+  if (aisle === 'home-cleaners' && has(/שיער|לסירוק|קשרי|נגד חום|מסיכה|מסכה|ללא שטיפה/)) return 'hair';
+  if (aisle === 'home-cleaners' && has(/(^|\s)דאו|אדידס|(^|\s)AP |דאודורנט/)) return 'deodorant';
+  if (aisle === 'home-cleaners' && has(/לפנים|פנים|איפור|(^|\s)לק|מיסלרי|מעניק לחות|מקציף/)) return 'skincare-cosmetics';
+  if (care && has(/כביסה|לכביסה|מקסימה|ג.?ל \+ מרכך|ג.?ל מרוכז|כדוריות|קולון ג.?ל|סוד סבון|קמיל|פרסיל|מסיר כתמים|אריאל/)) return 'laundry';
+  if (care && has(/אורנים|לניקוי משטח|רצפות|רצפה|דורגול|סופג ריחות|אקופרינד/)) return 'home-cleaners';
   // Things for babies among the dishes (spoons, bibs, plates): the baby aisle.
-  if (aisle === 'tableware-cookware' && /לתינ|תינוק|נובי|בייבי|האכלה|מוצץ|מוצצ/.test(name)) return 'baby-care';
+  if (aisle === 'tableware-cookware' && has(/לתינ|תינוק|נובי|בייבי|האכלה|מוצץ|מוצצ/)) return 'baby-care';
   // Plates, cups and cutlery that are thrown away.
-  if (aisle === 'tableware-cookware' && /מתכלה|חד.?פעמי|חדפ|ח.?פ |קנה סוכר|(צלחות|כוסות|כפיות|סכינים|מזלגות|קערות).*\b(10|20|25|30|40|50|100) ?יח/.test(name)) {
+  if (aisle === 'tableware-cookware' && has(/מתכלה|חד.?פעמי|חדפ|ח.?פ |קנה סוכר|(צלחות|כוסות|כפיות|סכינים|מזלגות|קערות).*\b(10|20|25|30|40|50|100) ?יח/)) {
     return 'disposable-tableware';
   }
   // Pickled or cooked vegetables in a jar or tub, not fresh.
   if (tabOf(aisle) === 'produce' && !weighted) {
-    if (/על האש|במיונז|קולסלו|ברוטב|מטבוחה|סלט /.test(name)) return 'hummus-salads';
-    if (/נזין|עם תבלינים|במרינדה/.test(name)) return 'hummus-salads';
-    if (/פולפה|ציריו|פסאטה|מרוסקות|מקולפות/.test(name)) return 'canned';
-    if (/מלפפונים|תירס מתוק|במיה ברוטב|עגבניות מרוסקות|עגבניות שלמות|מקולפות/.test(name) && /\d/.test(name)) return 'canned';
-    if (/בית השיטה|תומר|בחומ|במלח|כבוש|כבושים|מוחמץ|מוחמצים|שימורי|משומר|תחתיות|בשמן \d|ממולאים|ברוטב עגבניות/.test(name)) return 'canned';
+    if (has(/על האש|במיונז|קולסלו|ברוטב|מטבוחה|סלט /)) return 'hummus-salads';
+    if (has(/נזין|עם תבלינים|במרינדה/)) return 'hummus-salads';
+    if (has(/פולפה|ציריו|פסאטה|מרוסקות|מקולפות/)) return 'canned';
+    if (has(/מלפפונים|תירס מתוק|במיה ברוטב|עגבניות מרוסקות|עגבניות שלמות|מקולפות/) && has(/\d/)) return 'canned';
+    if (has(/בית השיטה|תומר|בחומ|במלח|כבוש|כבושים|מוחמץ|מוחמצים|שימורי|משומר|תחתיות|בשמן \d|ממולאים|ברוטב עגבניות/)) return 'canned';
   }
   // Sauces among the spices ("צ'ילי מתוק", "רוטב סויה").
-  if (aisle === 'spices' && /רוטב|צ.?ילי מתוק|סויה/.test(name)) return 'sauces';
+  if (aisle === 'spices' && has(/רוטב|צ.?ילי מתוק|סויה/)) return 'sauces';
   if (care) {
-    if (/אסלה|אסלות|סתימות|יתושים|לכלים|רצפה|משטחים/.test(name)) return 'home-cleaners';
-    if (/קולגייט|אורביטול|סנסודיין|משחת שיניים|מ\.שיניים|מברשת שיניים/.test(name)) return 'dental';
-    if (/דאודורנט|(^|\s)דאו |(^|\s)AP |רולאון|רול און|רול-און|ספרי(י)? גוף|בודי ספריי/.test(name)) return 'deodorant';
-    if (/גבות|גלוס|ריסים|תרחיץ פנים|ניקוי פנים/.test(name)) return 'skincare-cosmetics';
-    if (/קרם ידיים|קרם גוף|תרחיץ ידיים|תחליב גוף|קרם רגליים|רב שימושי/.test(name)) return 'body-soap';
-    if (aisle === 'hygiene' && /סרום|קרם|מסכה|מסכת|רטיות|טונר|לפנים/.test(name)) return 'skincare-cosmetics';
-    if (/קרטין|פנטן|אלביב|החלקה|לאחר החלק|מתולתל|מסכה לשיער|מסכת שיער/.test(name) && !/הסרת שיער|מסיר שיער|להסרת/.test(name)) {
+    if (has(/אסלה|אסלות|סתימות|יתושים|לכלים|רצפה|משטחים/)) return 'home-cleaners';
+    if (has(/קולגייט|אורביטול|סנסודיין|משחת שיניים|מ\.שיניים|מברשת שיניים/)) return 'dental';
+    if (has(/דאודורנט|(^|\s)דאו |(^|\s)AP |רולאון|רול און|רול-און|ספרי(י)? גוף|בודי ספריי/)) return 'deodorant';
+    if (has(/גבות|גלוס|ריסים|תרחיץ פנים|ניקוי פנים/)) return 'skincare-cosmetics';
+    if (has(/קרם ידיים|קרם גוף|תרחיץ ידיים|תחליב גוף|קרם רגליים|רב שימושי/)) return 'body-soap';
+    if (aisle === 'hygiene' && has(/סרום|קרם|מסכה|מסכת|רטיות|טונר|לפנים/)) return 'skincare-cosmetics';
+    if (has(/קרטין|פנטן|אלביב|החלקה|לאחר החלק|מתולתל|מסכה לשיער|מסכת שיער/) && !has(/הסרת שיער|מסיר שיער|להסרת/)) {
       return 'hair';
     }
   }
   // Personal care, by what the product is wherever its first word put it: makeup,
   // sunscreen and perfume are cosmetics; hair products are hair (not hair removal).
   if (tabOf(aisle) === 'personal-care' || aisle === 'tableware-cookware' || aisle === 'oils-vinegar') {
-    if (/(^|\s)לק(\s|$)|שפתון|מסקרה|אייליינר|צללית|צלליות|פודרה|קונסילר|מייק אפ|MAKE UP|SPF|קרם הגנה|תחליב הגנה|מ\.הגנה|מקדם הגנה|בושם|אדפ|אדט|א\.ד\.[טפ]/.test(name)) {
+    if (has(/(^|\s)לק(\s|$)|שפתון|מסקרה|אייליינר|צללית|צלליות|פודרה|קונסילר|מייק אפ|MAKE UP|SPF|קרם הגנה|תחליב הגנה|מ\.הגנה|מקדם הגנה|בושם|אדפ|אדט|א\.ד\.[טפ]/)) {
       return 'skincare-cosmetics';
     }
-    if (tabOf(aisle) === 'personal-care' && /תלתל|לשיער|שמפו/.test(name) && !/הסרת שיער|מסיר שיער|להסרת/.test(name)) {
+    if (tabOf(aisle) === 'personal-care' && has(/תלתל|לשיער|שמפו/) && !has(/הסרת שיער|מסיר שיער|להסרת/)) {
       return 'hair';
     }
   }
   // Oil for the skin or hair, or essential oil, isn't cooking oil.
-  if (aisle === 'oils-vinegar' && /ניקוי|פנים|לעור|שיער|לגוף|אתרי|עיסוי|שיזוף/.test(name)) return 'skincare-cosmetics';
+  if (aisle === 'oils-vinegar' && has(/ניקוי|פנים|לעור|שיער|לגוף|אתרי|עיסוי|שיזוף/)) return 'skincare-cosmetics';
   // Plant-based cheese, milk and the like: the vegan shelf.
-  if (tabOf(aisle) === 'dairy' && /טבעוני|טבעונית|מן הצומח|צמחי/.test(name) && !/משקה|חלב שקדים|חלב סויה/.test(name)) {
+  if (tabOf(aisle) === 'dairy' && has(/טבעוני|טבעונית|מן הצומח|צמחי/) && !has(/משקה|חלב שקדים|חלב סויה/)) {
     return 'tofu-vegan';
   }
   // Frozen food: its frozen aisle.
-  if (/קפוא|קפואה|קפואים|קפואות|מוקפא/.test(name) && FoodTabs.has(tabOf(aisle))) {
+  if (has(/קפוא|קפואה|קפואים|קפואות|מוקפא/) && FoodTabs.has(tabOf(aisle))) {
     return frozenAisle(aisle);
   }
-  // Sold by weight: cheese, cold cuts and olives are cut or weighed at the deli counter.
-  if (weighted) {
-    if (aisle === 'yellow-cheese' || aisle === 'soft-cheese') return 'cheese-counter';
-    if (aisle === 'packaged-cold-cuts') return 'meat-counter';
-    if (aisle === 'canned' && /זית|זיתים|מלפפון|כבוש|חמוצים/.test(name)) return 'olives-salads';
-    if (aisle === 'hummus-salads') return 'olives-salads';
-  }
+  return weighted ? weighedAisle(aisle, name) : aisle;
+}
+
+/** Sold by weight: cheese, cold cuts and olives are cut or weighed at the deli counter. */
+export function weighedAisle(aisle, name) {
+  if (aisle === 'yellow-cheese' || aisle === 'soft-cheese') return 'cheese-counter';
+  if (aisle === 'packaged-cold-cuts') return 'meat-counter';
+  if (aisle === 'canned' && matches(/זית|זיתים|מלפפון|כבוש|חמוצים/, name)) return 'olives-salads';
+  if (aisle === 'hummus-salads') return 'olives-salads';
   return aisle;
 }
 
@@ -1165,35 +1194,54 @@ export function productWord(rawName, tabOf) {
   const name = rawName.replace(Marks, '');
   const words = wordsOf(rawName);
   if (words.length === 0) return undefined;
-  if (NotProducts.has(words[0])) return null;
+  // (A coupon or deposit's name may start with a card's: "W CARD קופון ידני שמרים".)
+  if (words.slice(0, 3).some((word) => NotProducts.has(word))) return null;
   // The first known word; after a pack, brand or number ("מארז", "אסם", "12"),
-  // a few words further (its next words may be a brand or a flavor).
+  // a few words further (its next words may be a brand, its line or a flavor: "דר
+  // פישר קידס אל סבון").
   // A first word no rule knows is taken as a brand too ("פילדלפיה גבינת שמנת"), but
   // after one, what follows a flavor word is the flavor ("פאוורייד בטעם פירות"), and
   // fruit or vegetables are nearly always a flavor ("לימונדת מנגו"), so not taken.
+  // `weak`: a word that's often a taste after such a brand ("XYZ צ'דר"), or a word
+  // deep in the name (often a shape or a use: "בונבוניירה בצורת לב"): the name's other
+  // words may outvote it (classify.mjs).
   let aisle;
   let afterSkip = false;
   let afterBrand = false;
-  for (let i = 0; i < Math.min(words.length, 4); i++) {
-    if (afterBrand && FlavorWords.test(words[i])) return undefined;
+  // Up to 4 words no rule knows; packs, brands of many kinds and numbers don't count
+  // ("דר פישר קידס אל סבון": קידס is the only unknown one before the soap).
+  let unknown = 0;
+  for (let i = 0; i < words.length && i < 8 && unknown < 4; i++) {
+    // What a product is without ("ללא סוכר", "בלי תוספת מלח") isn't what it is.
+    if (Without.test(words[i])) {
+      i += words[i + 1] === 'תוספת' ? 2 : 1;
+      continue;
+    }
+    // Before the product's word, what follows a flavor word is the flavor ("מארז טיפוח
+    // בניחוח פירות", "פאוורייד בטעם פירות").
+    if (i > 0 && FlavorWords.test(words[i])) return undefined;
     // The corrections first (see corrections.mjs): an aisle, or a brand of many kinds.
     const correction = corrected(words[i], name);
     if (correction === 'skip') {
       afterSkip = true;
       continue;
     }
-    if (correction !== undefined) {
-      // After a brand, fruit or vegetables are a flavor ("הארט פס טעים פירות").
-      if (afterBrand && (tabOf(correction) === 'produce' || correction === 'frozen-veg-fruit')) return undefined;
-      return { at: i, aisle: correction };
+    if (correction === 'brand') {
+      afterBrand = true;
+      continue;
     }
-    aisle = byWord(words[i], name);
+    aisle = correction ?? byWord(words[i], name);
     if (aisle !== undefined) {
+      // After a brand, fruit or vegetables are a flavor ("הארט פס טעים פירות").
       if (afterBrand && (tabOf(aisle) === 'produce' || aisle === 'frozen-veg-fruit')) return undefined;
-      return { at: i, aisle };
+      const weak = (afterBrand && Tastes.has(words[i])) || unknown >= 3;
+      return weak ? { at: i, aisle, weak } : { at: i, aisle };
     }
     if (Skip.has(words[i]) || /^\d/.test(words[i])) afterSkip = true;
-    else if (!afterSkip) afterBrand = true;
+    else {
+      unknown++;
+      if (!afterSkip) afterBrand = true;
+    }
   }
   return undefined;
 }

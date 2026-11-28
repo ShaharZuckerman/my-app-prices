@@ -1,33 +1,14 @@
 /**
  * Corrections to the rules in rules.mjs, from going through the products word by
  * word with the app's owner (2026-11-28): tried before `Words`. Each entry is a
- * word → an aisle, 'skip' (a brand or pack that sells many kinds: the next word
- * decides), or a list of [pattern, aisle or 'skip']… tried on the whole name, the
- * last plain entry being the default (none: the rules in rules.mjs decide).
+ * word → an aisle, 'skip' (a pack, or a word that says nothing about the product:
+ * the next word decides), 'brand' (a brand that sells many kinds: the next word
+ * decides, but after it fruit or a taste is the flavor, see productWord), or a list of
+ * [pattern, aisle, 'skip' or 'brand']… tried on the whole name, the last plain entry
+ * being the default (none: the rules in rules.mjs decide).
  */
-
-// A cosmetics or pharmacy brand: what the product is decides.
-const cosmetics = [
-  [/שמפו|מרכך|לשיער|מסכה לשיער|מסכת שיער|קרליין/, 'hair'],
-  [/דאודורנט|דאו |רול און|רול-און|אנטיפרספירנט/, 'deodorant'],
-  [/משחת שיניים|מברשת שיניים|מי פה|חוט דנטלי/, 'dental'],
-  [/תחליב רחצה|ג.?ל רחצה|סבון|קצף רחצה|קרם רחצה|שמן רחצה|תחליב גוף|קרם גוף|קרם ידיים|קרם רגליים|ספוג רחצה/, 'body-soap'],
-  [/תחבושות|טמפונים|פלסטר|ויטמין|כמוסות|טבליות|מגנזיום|אומגה|תוסף|קפסולות/, 'hygiene'],
-  'skincare-cosmetics',
-];
-// A brand of baby things.
-const babyThings = [
-  [/חיתול|מגבונ/, 'diapers-wipes'],
-  [/מטרנה|סימילאק|תמ.?ל|דייסה|מחית|פאוץ/, 'baby-food'],
-  [/בגד|אוברול|גרב|מכנס|חולצ|בגד גוף|פיג.?מה|כובע/, 'clothing'],
-  'baby-care',
-];
-// A drugstore's own brand (it sells everything): the next word decides, but a
-// cosmetic word right after it is sorted by `cosmetics`.
-const store = [
-  [/חיתול|מגבונים לחים לתינוק|מוצץ|בקבוק תינוק|בייביז/, 'baby-care'],
-  'skip',
-];
+import { matches } from './hebrew.mjs';
+import { babyThings, cosmetics, KnownWords, store } from './known-words.mjs';
 
 export const Corrections = {
   // Packs, deals and brands of many kinds of product.
@@ -154,7 +135,7 @@ export const Corrections = {
   'מברשות': [[/שיני|סלים סופט|קולגייט|אורל|טרגט/, 'dental'], [/שיער/, 'hair'], [/איפור/, 'skincare-cosmetics'], 'cleaning-tools'],
   'קולור': [[/קאצ/, 'laundry'], 'hair'], 'גון': 'hair', 'סופט': [[/קולור/, 'hair'], 'skip'], 'קסטינג': 'hair', 'מחליק': 'hair',
   'אפטר': [[/אייט/, 'chocolate-candy'], 'body-soap'],
-  'וויט': [[/כביסה|מלבין/, 'laundry'], [/שיניים|מקס וויט/, 'dental'], [/לייבל|ויסקי|וויסקי/, 'beer-spirits'], [/אדפ|אדט|בושם|לאישה|לגבר/, 'skincare-cosmetics'], 'skip'],
+  'וויט': [[/שיניים|מקס וויט/, 'dental'], [/כביסה|מלבין/, 'laundry'], [/לייבל|ויסקי|וויסקי/, 'beer-spirits'], [/אדפ|אדט|בושם|לאישה|לגבר/, 'skincare-cosmetics'], 'skip'],
   'מאד': [[/ביוטי|מסכ/, 'skincare-cosmetics'], 'wine'],
   'בראון': [[/רוט בי/, 'soft-drinks'], 'skincare-cosmetics'],
   'ספוגית': [[/כלים|נירוסט|ניקוי|הפלא/, 'cleaning-tools'], [/מייק|איפור/, 'skincare-cosmetics'], 'body-soap'],
@@ -347,14 +328,21 @@ export const Corrections = {
   'שוקו': [[/בונבון|פרלין|בלגי|מריר/, 'chocolate-candy'], [/בקבוק|בקבו|טרה|תנובה|יטבתה|שטראוס|מועשר|\d ?מ.?ל|ליטר|1 ל|שקית חלב|קרטון/, 'milk-cream'], [/אבקה|אבקת|נסקוויק|קרלס|בולז|מיה|\d ?גרם|\d ?גר/, 'coffee-tea'], 'milk-cream'],
 };
 
-/** The aisle (or 'skip') a correction gives for a whole name; undefined: no correction. */
+/**
+ * The aisle ('skip' or 'brand') a correction gives for a whole name, from here or
+ * known-words.mjs; undefined: no correction.
+ */
 export function corrected(word, name) {
-  const rule = Corrections[word];
-  if (rule === undefined) return undefined;
-  if (typeof rule === 'string') return rule;
+  return ruled(Corrections[word] ?? KnownWords[word], name);
+}
+
+/** What a rule (an aisle, or [pattern, rule]… with a default last) gives for a name. */
+function ruled(rule, name) {
+  if (rule === undefined || typeof rule === 'string') return rule;
   for (const entry of rule) {
     if (typeof entry === 'string') return entry;
-    if (entry[0].test(name)) return entry[1];
+    // (A pattern's rule may be a list too: "זאן און פרובנס" is a brand of cosmetics.)
+    if (matches(entry[0], name)) return ruled(entry[1], name);
   }
   return undefined;
 }
