@@ -20,6 +20,8 @@ const msPerName = names ? activeMs / names : 0;
 const tabs = aisleIds();
 const a = answers();
 const tabChanges = [...a.entries()].filter(([i, v]) => v.aisle && tabs.get(v.aisle) !== tabs.get(all[i].aisle)).length;
+const moved = [...a.values()].filter((v) => v.aisle).length;
+const unsureNow = [...a.values()].filter((v) => v.unsure !== undefined).length;
 const lines = [
   '# Full review of the product sorting',
   '',
@@ -27,11 +29,11 @@ const lines = [
   '',
   `| | |`,
   `|---|---|`,
-  `| Names checked | ${names.toLocaleString()} of ${all.length.toLocaleString()} (${((100 * names) / all.length).toFixed(1)}%) |`,
+  `| Names checked | ${names.toLocaleString()} (and 2,000 in the first test) of ${all.length.toLocaleString()} (${((100 * names) / all.length).toFixed(1)}%) |`,
   `| Rounds done | ${done.length} of ${Math.ceil(all.length / 200)} |`,
   `| Moved to another category | ${tabChanges.toLocaleString()} |`,
-  `| Moved to another shelf, same category | ${(changed - tabChanges).toLocaleString()} |`,
-  `| Unsure, kept for later | ${unsure.toLocaleString()} (unsure.tsv) |`,
+  `| Moved to another shelf, same category | ${(moved - tabChanges).toLocaleString()} |`,
+  `| Unsure, kept for later | ${unsureNow.toLocaleString()} (unsure.tsv) |`,
   `| Working time | ${hours(activeMs)} hours |`,
   `| Since the start | ${hours(perRound)} hours (with breaks) |`,
   `| Time left at this pace | about ${hours(left * msPerName)} hours of work |`,
