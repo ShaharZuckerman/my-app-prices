@@ -1,17 +1,17 @@
 # Full review of the product sorting
 
-Updated 2026-11-30 23:55 UTC
+Updated 2026-11-30 23:56 UTC
 
 | | |
 |---|---|
-| Names checked | 7,400 (and 2,000 in the first test) of 145,999 (5.1%) |
-| Rounds done | 37 of 730 |
-| Moved to another category | 4,747 |
+| Names checked | 8,000 (and 2,000 in the first test) of 145,999 (5.5%) |
+| Rounds done | 40 of 730 |
+| Moved to another category | 5,104 |
 | Moved to another shelf, same category | 55 |
-| Unsure, kept for later | 1,059 (unsure.tsv) |
+| Unsure, kept for later | 1,104 (unsure.tsv) |
 | Working time | 0.2 hours |
-| Since the start | 0.2 hours (with breaks) |
-| Time left at this pace | about 4.3 hours of work |
-| Tokens, estimated | about 498,936 so far, 13,485 a round |
+| Since the start | 0.3 hours (with breaks) |
+| Time left at this pace | about 4.2 hours of work |
+| Tokens, estimated | about 539,193 so far, 13,480 a round |
 
 Tokens are an estimate from the text of the rounds; the real use (with thinking) is on the Claude usage page.
