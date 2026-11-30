@@ -13,6 +13,7 @@
  */
 import fs from 'node:fs/promises';
 import { aisleOf, productWord, weighedAisle, wordsOf } from './rules.mjs';
+import { reviewedAisles } from './reviewed/table.mjs';
 
 // How sure the words must be to sort a product no rule knows.
 const VoteSure = 0.95;
@@ -76,7 +77,11 @@ export function classifyAll(products, framework) {
     return 1 / total >= VoteSure ? aisles[best] : null;
   };
 
+  // Checked one by one in the full review (reviewed/): that answer first.
+  const reviewed = reviewedAisles();
   return products.map(([name, weighted], i) => {
+    const checked = reviewed(name, weighted);
+    if (checked) return checked;
     if (ruled[i] === null) return null;
     if (ruled[i] !== undefined && !weak[i]) return ruled[i];
     const voted = vote(name);
