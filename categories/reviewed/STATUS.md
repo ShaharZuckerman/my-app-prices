@@ -1,6 +1,6 @@
 # Full review of the product sorting
 
-Updated 2026-12-02 10:04 UTC
+Updated 2026-12-02 19:47 UTC
 
 | | |
 |---|---|
@@ -10,7 +10,7 @@ Updated 2026-12-02 10:04 UTC
 | Moved to another shelf, same category | 1,261 |
 | Unsure, kept for later | 1,240 (unsure.tsv) |
 | Working time | 20.2 hours |
-| Since the start | 34.4 hours (with breaks) |
+| Since the start | 44.1 hours (with breaks) |
 | Time left at this pace | about 33.2 hours of work |
 | Tokens, estimated | about 3,463,554 so far, 12,549 a round |
 
