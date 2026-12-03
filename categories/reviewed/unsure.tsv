@@ -1238,10 +1238,18 @@
 52811	other	בלו די סיקס ללס 250 מל	unclear item "בלו די סיקס ללס 250 מל"
 52836	other	מיטה מפנקת לבן	"מיטה מפנקת לבן" - pet bed or home?
 53229	frozen-veg-fruit	קרח בטעם אנרגי 2 ק"ג	"קרח בטעם אנרגי 2 ק"ג" - flavored ice, aisle unclear
+56603	skincare-cosmetics	דר קיי סליפציק	pharmacy item, unclear what
+56608	skincare-cosmetics	דר קיי קרוקציק	pharmacy item, unclear what
+56647	skincare-cosmetics	דר קיי סינציק	pharmacy item, unclear what
+56698	skincare-cosmetics	דר קיי ליקציק לילה	pharmacy item, unclear what
+56723	skincare-cosmetics	דר קיי קמילציק	pharmacy item, unclear what
+56739	skincare-cosmetics	דר קיי וייהרציק	pharmacy item, unclear what
+56742	skincare-cosmetics	דר קיי ליקציק	pharmacy item, unclear what
 56860	skincare-cosmetics	דר קיי מרקציק	pharmacy item, unclear what
 56891	skincare-cosmetics	דר קיי אפציק	pharmacy item, unclear what
 56895	skincare-cosmetics	דר קיי קסינציק	pharmacy item, unclear what
 56912	skincare-cosmetics	דר קיי רונציק	pharmacy item, unclear what
+57832	yogurts-desserts	קרפור אקספרט מוס נגד	unclear product
 58957	bread	תגמול כריך עובדים	not a product
 59694	wine	W מוסקט אניס	unclear product
 61694	other	כיפה פררו רושה חלבי	kippa Ferrero dairy: chocolate dome cake or candy
@@ -1249,7 +1257,20 @@
 63272	pet-food	שקית וולט מחסני מזון	not a product
 64062	frozen-meals	נשנושי גבינה 67גר+מל	cheese bites: snack, dairy or frozen
 64397	canned	W טונה אולם	tuna by weight: salad or fresh fish
+64428	other	תשלום מטרייה איכותית קליניקס	not a product
+64430	hair	תשלום שמפו דאב 400 מ"ל	not a product
+64431	chocolate-candy	תשלום מסטיק פייב תות	not a product
+64451	flowers-plants	תשלום אגרטל+פרחי משי	not a product
+64452	body-soap	תשלום קרם גוף קוסמטיקה	not a product
+64453	hair	סטנד תחליבי פינוק החדשים עומד וצר	not a product
+64476	packaged-cold-cuts	טובשיל איטלקי ים	unclear product
+64543	other	חיוב ארגז בירה חוזר	not a product
+64544	other	ארגז פלסטיק בירה כללי	not a product
+64599	beer-spirits	בקבוק בירה ק(זיכוי)	not a product
 66134	soft-cheese	אלמוגית לבנה 370	unclear product (Almogit item: scourer or pan)
+66346	wine	תשלום יין ברקן	not a product
+66350	other	ארגז גולדסטאר קרלסברג פלסטיק	not a product (crate deposit)
+66371	other	ארגז מכבי גולדסטאר נשר איגל	not a product (crate deposit)
 66563	cakes-pastries	חצי גפטה בית מאפה	unclear product
 66571	tableware-cookware	תשלום סט צלחות 12 חלקים	not a product
 66573	home-textiles	תשלום מגבת מטבח	not a product
@@ -1260,5 +1281,10 @@
 72542	spices	תערובת אפונה וגזר 47	pea mix: canned or frozen
 72543	spices	תערובת אפונה תירס וג	pea mix: canned or frozen
 73728	beer-spirits	תיבת בירה ריק	not a product
+75767	dishwashing	כללי חומרי ניקוי	not a product
 76057	other	כרטיס מועדון	not a product
+77704	other	תו קניה אילת ללא מעמ	not a product
+77746	other	הנחת כרטיס תווים נטען	not a product
+77747	other	כרטיס תווים נטען	not a product
+77918	yogurts-desserts	מכירה מעל גיל 18 בלבד	not a product
 78665	tableware-cookware	בקבוק ריק	not a product
