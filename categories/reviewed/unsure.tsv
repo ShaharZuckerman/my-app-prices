@@ -1267,6 +1267,8 @@
 64543	other	חיוב ארגז בירה חוזר	not a product
 64544	other	ארגז פלסטיק בירה כללי	not a product
 64599	beer-spirits	בקבוק בירה ק(זיכוי)	not a product
+64600	soft-drinks	פלס או פחית ק(זיכוי )	not a product
+64601	beer-spirits	פלסטיק קלסברג טובורג גולדסטאר	not a product
 66134	soft-cheese	אלמוגית לבנה 370	unclear product (Almogit item: scourer or pan)
 66346	wine	תשלום יין ברקן	not a product
 66350	other	ארגז גולדסטאר קרלסברג פלסטיק	not a product (crate deposit)
@@ -1277,6 +1279,7 @@
 67787	home-cleaners	אקילן תרסיס ירוק	unclear product
 67907	eggs	W ביצי דרקון	unclear product
 70228	party-seasonal	פרצופים + 2 מקס הולד מתנה	unclear product
+70907	spices	W טוסקנה	W Toscana: spice mix or sausage
 71582	herbs-mushrooms	פטריות מסלייטה 500 ג	maslyata mushrooms 500g: jarred or frozen
 72542	spices	תערובת אפונה וגזר 47	pea mix: canned or frozen
 72543	spices	תערובת אפונה תירס וג	pea mix: canned or frozen
