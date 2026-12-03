@@ -1304,6 +1304,9 @@
 80511	other	מונית הסעה לבית דימונה/חסום	not a product
 81261	fruit	ענבים שקוף 30ס"מ	unclear product
 81596	other	מונית לירוחם ב -40ש"ח	not a product
+81605	other	מונית פטיף	not a product
+81606	other	מונית רנן	not a product
+81611	other	כרטיס לערב שירה ענק	not a product
 82073	butcher	שיפוד מתוק	unclear product
 82151	milk-cream	ת. אקרל חלב	unclear product
 82266	bread	חליות-לא לפתוח	not a product
@@ -1319,9 +1322,13 @@
 83735	other	ארגז פלסטיק היינקן 5	not a product
 83759	other	ארגז פלסטיק נשר 500	not a product
 83823	tableware-cookware	מיחזור אריזה זכוכית	not a product
+84344	soft-drinks	מיחזור אריזה פחית שי	not a product
 85482	other	ארגז פלסטיק קרלסברג	not a product (crate deposit)
 85565	batteries-bulbs	שובר מכונת בקבוקים	not a product
 85780	water	סאן קאר	unclear product
+86379	butcher	מחלקת בשר טרי	not a product
+86381	baking	מחלקת אפיה	not a product
+87497	vegetables	W מחלקת ירקות שקיל	not a product
 88202	tableware-cookware	מחלקת כלי בית	not a product
 88203	milk-cream	מחלקת חלב	not a product
 88204	dishwashing	מחלקת חומרי ניקוי	not a product
@@ -1329,3 +1336,5 @@
 89442	cakes-pastries	מאפים קטן 50יח חגיגי	50 festive "pastries" units: paper baking cups or pastries
 90564	salty-snacks	חטיפי עוף רמי לוי 60	chicken snacks: pet treats or salty snack
 92879	diapers-wipes	הנ.קופון מגבוני בייב	not a product
+93009	other	מונית	not a product
+94315	soft-drinks	תוספת שתיה קרה	not a product
