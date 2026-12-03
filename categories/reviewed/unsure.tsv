@@ -1307,6 +1307,8 @@
 81605	other	מונית פטיף	not a product
 81606	other	מונית רנן	not a product
 81611	other	כרטיס לערב שירה ענק	not a product
+81826	other	מונית ללקוחות בעיר טבריה	not a product
+81910	fresh-pasta-meals	מנת יום הולדת ללקוחות וינקארד	not a product
 82073	butcher	שיפוד מתוק	unclear product
 82151	milk-cream	ת. אקרל חלב	unclear product
 82266	bread	חליות-לא לפתוח	not a product
@@ -1328,6 +1330,8 @@
 85780	water	סאן קאר	unclear product
 86379	butcher	מחלקת בשר טרי	not a product
 86381	baking	מחלקת אפיה	not a product
+86514	butcher	W מחלקת בשר שקיל	not a product
+86515	baking	W מחלקת אפיה שקיל	not a product
 87497	vegetables	W מחלקת ירקות שקיל	not a product
 88202	tableware-cookware	מחלקת כלי בית	not a product
 88203	milk-cream	מחלקת חלב	not a product
@@ -1337,4 +1341,11 @@
 90564	salty-snacks	חטיפי עוף רמי לוי 60	chicken snacks: pet treats or salty snack
 92879	diapers-wipes	הנ.קופון מגבוני בייב	not a product
 93009	other	מונית	not a product
+93289	cakes-pastries	W הנחת סוף יום מאפים	not a product
+93334	frozen-meals	א.ש.תרנגול לטקס	unclear product
 94315	soft-drinks	תוספת שתיה קרה	not a product
+94471	coffee-tea	קפוצ'ינו הפוך	cafe drink, not a shelf product
+94472	coffee-tea	אספרסו כפול	cafe drink, not a shelf product
+94483	coffee-tea	נס קפה קצר	cafe drink, not a shelf product
+94484	baking	אייס וניל גדול	cafe drink, not a shelf product
+94546	tableware-cookware	כוס הפוך גדול חם	cafe drink, not a shelf product
