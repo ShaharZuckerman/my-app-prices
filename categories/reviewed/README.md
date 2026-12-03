@@ -14,7 +14,13 @@ Claude: which area of the store it is in. The nightly build uses these answers f
 - `progress.json`: each round's start and end, sizes. `STATUS.md`: progress for people.
 - `unsure.tsv`: the names left for later, with why.
 
-## Continuing (any session, any computer: clone the repo first)
+## Many sessions at once
+GUIDE.md is the full guide for a reviewer. Each session takes its own rounds by number:
+`node round.mjs show N`, then `node round.mjs save N` (it writes only that round's files,
+so sessions never collide). Afterwards `node collect.mjs` adds them to progress.json, then
+`node status.mjs`, commit and push (one session does the git part).
+
+## Continuing, one session (any session, any computer: clone the repo first)
 1. `node categories/reviewed/next.mjs`: the next round's 200 names, with their aisle now.
 2. Decide for each name where it is in a store (the aisles are in ../framework.json).
    Same products, same place: a store area, not what the product "is" (pesto spread is

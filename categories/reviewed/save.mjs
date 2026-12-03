@@ -4,7 +4,10 @@ import fs from 'node:fs';
 import { RoundSize, aisleIds, file, progress, queue, saveProgress } from './common.mjs';
 
 const p = progress();
-const round = p.rounds.filter((r) => r.end).length;
+// The first round not done (rounds can be done out of order by round.mjs).
+const ended = new Set(p.rounds.filter((r) => r.end).map((r) => r.n));
+let round = 0;
+while (ended.has(round)) round++;
 const all = queue();
 const first = round * RoundSize;
 const last = Math.min(all.length, first + RoundSize) - 1;

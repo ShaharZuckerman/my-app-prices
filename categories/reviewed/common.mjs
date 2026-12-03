@@ -16,7 +16,7 @@ export const plain = (name) =>
 export function queue() {
   return fs
     .readFileSync(file('queue.tsv'), 'utf8')
-    .split('\n')
+    .split(/\r?\n/)
     .filter(Boolean)
     .map((line) => {
       const [i, aisle, chains, name] = line.split('\t');
@@ -41,7 +41,7 @@ export function answers() {
   const all = new Map();
   const dir = file('results/');
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.tsv')).sort()) {
-    for (const line of fs.readFileSync(new URL(f, dir), 'utf8').split('\n').filter(Boolean)) {
+    for (const line of fs.readFileSync(new URL(f, dir), 'utf8').split(/\r?\n/).filter(Boolean)) {
       const [i, aisle, ...note] = line.split('\t');
       all.set(+i, aisle === '?' ? { unsure: note.join(' ') } : { aisle });
     }
