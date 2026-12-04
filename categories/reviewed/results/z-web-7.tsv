@@ -1,24 +1,3 @@
-6813	skincare-cosmetics
-7017	beer-spirits
-7025	flowers-plants
-7009	?	no web match for זנגז ציפ גט ZL-30
-7081	cookies
-7099	chocolate-candy
-7146	hygiene
-7296	home-cleaners
-7114	?	no product found; maybe Picnic chocolate or picnic salads
-7616	?	sold at Yuda (barcode 7290005075148), what it is not found
-7628	other
-7633	soft-drinks
-7634	other
-7662	?	not searched (web search limit reached)
-7668	?	not searched (web search limit reached)
-7675	?	not searched (web search limit reached)
-7686	?	not searched (web search limit reached)
-7692	?	not searched (web search limit reached)
-7702	?	not searched (web search limit reached)
-7705	fruit
-7711	spices
 6773	?	likely jewelry (B/E/N/R = bracelet/earrings/necklace/ring + price); web found no A&D brand
 6774	?	likely jewelry (B/E/N/R = bracelet/earrings/necklace/ring + price); web found no A&D brand
 6775	other
@@ -29,6 +8,7 @@
 6780	other
 6781	other
 6782	other
+6813	skincare-cosmetics
 6814	other
 6815	other
 6816	other
@@ -78,3 +58,23 @@
 6983	other
 6984	other
 6985	other
+7009	?	no web match for זנגז ציפ גט ZL-30
+7017	beer-spirits
+7025	flowers-plants
+7081	cookies
+7099	chocolate-candy
+7114	?	no product found; maybe Picnic chocolate or picnic salads
+7146	hygiene
+7296	home-cleaners
+7616	?	sold at Yuda (barcode 7290005075148), what it is not found
+7628	other
+7633	soft-drinks
+7634	other
+7662	disposable-tableware
+7668	chocolate-candy
+7675	yogurts-desserts
+7686	other
+7692	?	Mono is a food brand (canned, pasta); clementine 250g product not found
+7702	frozen-meals
+7705	fruit
+7711	spices
