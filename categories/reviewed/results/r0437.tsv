@@ -8,6 +8,7 @@
 87436	fresh-pasta-meals
 87444	butcher
 87447	wine
+87458	disposable-tableware
 87460	disposable-tableware
 87466	meat-counter
 87481	disposable-tableware
@@ -15,7 +16,9 @@
 87497	?	not	a	product
 87501	disposable-tableware
 87503	disposable-tableware
+87518	disposable-tableware
 87519	soft-drinks
+87520	disposable-tableware
 87526	spreads
 87542	meat-counter
 87548	baking
@@ -29,3 +32,4 @@
 87589	fresh-pasta-meals
 87591	cakes-pastries
 87595	dishwashing
+87596	disposable-tableware

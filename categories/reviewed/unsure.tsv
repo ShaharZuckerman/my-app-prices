@@ -1338,6 +1338,7 @@
 88204	dishwashing	מחלקת חומרי ניקוי	not a product
 89428	cakes-pastries	מאפים גדול 50יח חגיג	50 festive "pastries" units: paper baking cups or pastries
 89442	cakes-pastries	מאפים קטן 50יח חגיגי	50 festive "pastries" units: paper baking cups or pastries
+90291	beer-spirits	בקבוק בירה חוזר ריק	not a product
 90564	salty-snacks	חטיפי עוף רמי לוי 60	chicken snacks: pet treats or salty snack
 92879	diapers-wipes	הנ.קופון מגבוני בייב	not a product
 93009	other	מונית	not a product
@@ -1349,6 +1350,7 @@
 94483	coffee-tea	נס קפה קצר	cafe drink, not a shelf product
 94484	baking	אייס וניל גדול	cafe drink, not a shelf product
 94546	tableware-cookware	כוס הפוך גדול חם	cafe drink, not a shelf product
+94622	baking	אייס וניל קטן	cafe drink, not a shelf product
 97030	coffee-tea	אספרסו רגיל	cafe drink, not a shelf product
 97031	coffee-tea	קפה הפוך	cafe drink, not a shelf product
 97039	milk-cream	שוקו חם	cafe drink, not a shelf product
@@ -1360,3 +1362,4 @@
 102070	fruit	תות אייס 610 גרם	"ice" 610g: frozen fruit or flavored product (hookah?)
 102071	fruit	אבטיח אייס 610 גרם	"ice" 610g: frozen fruit or flavored product (hookah?)
 102072	fruit	ענבים קר 610 גרם	"cool" 610g: frozen fruit or flavored product (hookah?)
+102310	other	אמברלו - מטריות חרובים ו	unclear product
