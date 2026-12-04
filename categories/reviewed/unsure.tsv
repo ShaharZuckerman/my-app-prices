@@ -1344,6 +1344,7 @@
 93009	other	מונית	not a product
 93289	cakes-pastries	W הנחת סוף יום מאפים	not a product
 93334	frozen-meals	א.ש.תרנגול לטקס	unclear product
+93785	packaged-cold-cuts	פוטטוס איטלקי רון יו	unclear product
 94315	soft-drinks	תוספת שתיה קרה	not a product
 94471	coffee-tea	קפוצ'ינו הפוך	cafe drink, not a shelf product
 94472	coffee-tea	אספרסו כפול	cafe drink, not a shelf product
@@ -1351,6 +1352,7 @@
 94484	baking	אייס וניל גדול	cafe drink, not a shelf product
 94546	tableware-cookware	כוס הפוך גדול חם	cafe drink, not a shelf product
 94622	baking	אייס וניל קטן	cafe drink, not a shelf product
+94848	coffee-tea	קפה ומאפה*	cafe drink, not a shelf product
 97030	coffee-tea	אספרסו רגיל	cafe drink, not a shelf product
 97031	coffee-tea	קפה הפוך	cafe drink, not a shelf product
 97039	milk-cream	שוקו חם	cafe drink, not a shelf product
