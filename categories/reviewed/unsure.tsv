@@ -154,7 +154,6 @@
 840	-	W מארז עשירייה ביס פרנ	unclear product
 862	-	פוטטוס קידס רון יוחננוב	unclear product
 865	-	פקדון חוזר 1.2 ש"ח בק 500 מ"ל	not a product
-897	-	W דמי משלוח - אתר אינט	not a product
 922	-	האופה - שלשות עגבניו	unclear product
 923	-	W משלוח הסתדרות רגיל	not a product
 932	-	W מוסדי משלוח רגיל	not a product
@@ -379,7 +378,6 @@
 2807	-	חבילת שי	unclear product
 2819	milk-cream	W אצבע שוקו א.ח.נכרי	unclear product
 2827	-	צמד חמד 700 גרם	unclear product
-2837	-	W רבונדוק קלוי	unclear product
 2849	-	דקל נור 5ק"ג	unclear product
 2852	-	זיוה סבבה ציפור השרון 750 גרם	unclear product
 2914	-	מארז 5 יח`פוקי בול	unclear product
@@ -424,7 +422,6 @@
 3293	-	גרטן תפוא 700 גר	unclear product
 3294	-	צימצה ברוטב אדגיקה 1	unclear product
 3323	-	יאצקה 600 גר	unclear product
-3331	-	W קוריושקה מיובשת	unclear product
 3337	-	מארז משושה עם חלון	unclear product
 3344	-	צימצה מאמוצקה 1 קג	unclear product
 3353	-	וובלוצ"קה	unclear product
@@ -787,8 +784,6 @@
 5058	-	פיקדון 24 יחידות	not a product
 5114	-	פקדון ארגז	not a product
 5024	-	"WattSUP SAR 10.8 –	unclear product
-5037	-	אמריקנו קטן	unclear product
-5038	-	אמריקנו גדול	unclear product
 5052	-	מארז סלסת שנה בטוחה	unclear product
 5081	-	נויה אקסטרא פרימיום	unclear product
 5088	-	גי אס אם 2023 אינספי	unclear product
@@ -1089,7 +1084,6 @@
 7675	-	פרילי אפרסק 150 גרם	unclear product
 7815	-	פיקדון תריסר	not a product
 7844	-	פקדון 0.30 אג	not a product
-7816	-	W קוריושקה מיובשת במשקל	unclear product
 7832	-	פאטר אן 10 מ`ל	unclear product
 7849	-	כרמל	unclear product
 7850	-	פירמניה 1 ק"ג	unclear product
@@ -1117,8 +1111,6 @@
 8142	-	מבער ירוק	unclear product (burner?)
 8167	-	מבער כחול	unclear product (burner?)
 8168	-	W קייגין במשקל	unclear product
-8177	-	הפוך	cafe drink, not a shelf product
-8178	-	הפוך גדול	cafe drink, not a shelf product
 8179	-	פיקדון חמישייה	not a product
 8181	-	נווה	unclear product
 8202	-	כילה	unclear: mosquito net or food cover
@@ -1138,12 +1130,10 @@
 8341	-	רוזטה איכותית של פעם נווה התבלין	unclear product
 8345	-	גודי פטור מעמ	unclear product
 8347	-	ממרקות ברק 60 גר`	unclear product
-8365	-	קינוחים מעוצביםלפיד	decorated desserts: bakery or dairy
 8386	-	מארז סרטי משיכה	unclear: candy belts or party item
 8387	-	מובחרים מן הטבע 400 גר`	unclear product
 8396	-	W תפזורת 5	unclear product
 8407	-	פרוביטה	unclear product
-8412	coffee-tea	הפוך גדול קפה פלוס	cafe drink, not a shelf product
 8422	-	מישלוח לבית הלקוח	not a product
 8423	-	פיצוי חוק טכנאים	not a product
 8424	-	פיקדון חוזר שישייה 7.20	not a product
@@ -1230,10 +1220,8 @@
 49803	other	ארגז פלסטיק מכבי 7.9 חוזר 500מ"ל	not a product (crate deposit)
 49964	other	ארגז פלסטיק גולדסטאר	not a product (crate deposit)
 49955	tableware-cookware	W מיחזור אריזה זכוכית	not a product (glass deposit)
-49822	canned	שעועית ירוקה חתוכה 800 גר ד.ר. שירותים	green beans 800g - canned or frozen?
 49910	tableware-cookware	משטח אלומיניום 1.5 מ	aluminum sheet 1.5m - foil or stove cover?
 51045	soft-drinks	תוספת שתיה בקירור	not a product (chilling surcharge)
-51354	skincare-cosmetics	טאקו מקסיקני על בסיס	unclear name, truncated (taco?)
 51381	other	W ארגז קרלסברג/טובורג	not a product (crate deposit)
 52811	other	בלו די סיקס ללס 250 מל	unclear item "בלו די סיקס ללס 250 מל"
 52836	other	מיטה מפנקת לבן	"מיטה מפנקת לבן" - pet bed or home?
@@ -1334,21 +1322,9 @@
 93334	frozen-meals	א.ש.תרנגול לטקס	unclear product
 93785	packaged-cold-cuts	פוטטוס איטלקי רון יו	unclear product
 94315	soft-drinks	תוספת שתיה קרה	not a product
-94471	coffee-tea	קפוצ'ינו הפוך	cafe drink, not a shelf product
-94472	coffee-tea	אספרסו כפול	cafe drink, not a shelf product
-94483	coffee-tea	נס קפה קצר	cafe drink, not a shelf product
 94484	baking	אייס וניל גדול	cafe drink, not a shelf product
-94546	tableware-cookware	כוס הפוך גדול חם	cafe drink, not a shelf product
 94622	baking	אייס וניל קטן	cafe drink, not a shelf product
-94848	coffee-tea	קפה ומאפה*	cafe drink, not a shelf product
 95150	yellow-cheese	שוקחה תה גרבה תפזורת	unclear product
-97030	coffee-tea	אספרסו רגיל	cafe drink, not a shelf product
-97031	coffee-tea	קפה הפוך	cafe drink, not a shelf product
-97039	milk-cream	שוקו חם	cafe drink, not a shelf product
-97040	coffee-tea	תה חם	cafe drink, not a shelf product
-97041	coffee-tea	נס קפה	cafe drink, not a shelf product
-97042	coffee-tea	קפה הפוך מחלב סויה	cafe drink, not a shelf product
-97048	milk-cream	אייס קפה גדול	cafe drink, not a shelf product
 101361	fruit	אוכמניות אייס 610גרם	"ice" 610g: frozen fruit or flavored product (hookah?)
 102070	fruit	תות אייס 610 גרם	"ice" 610g: frozen fruit or flavored product (hookah?)
 102071	fruit	אבטיח אייס 610 גרם	"ice" 610g: frozen fruit or flavored product (hookah?)
@@ -1362,14 +1338,12 @@
 115352	other	חסידיש תיק גל 150 מ"ל	unclear product
 118165	herbs-mushrooms	פטריות מסילאטה 400גר	maslyata mushrooms 400g: jarred or frozen
 118498	hair	לאבו קליר 1ליטר ציון	unclear product
-118882	coffee-tea	קפוצינו	cafe drink, not a shelf product
 118912	vegetables	פרוסות זוקיני בגריל	grilled zucchini slices: frozen or jarred
 120179	other	לייף פילטר מתקדם שלישיה	unclear product
 132099	toys-stationery	כדורים של יעל 400 גר	unclear product
 132170	home-cleaners	סנו- סושי	unclear product
 132527	salty-snacks	חטיף אנרג'י תחתית מר	unclear name "אנרג'י תחתית": snack bar or frozen dessert
 132620	oils-vinegar	עיד אומץ חומץ סוכריה	unclear product ("עיד" series: candy or hookah flavor)
-132955	coffee-tea	קפה הפוך קטן	cafe drink, not a shelf product
 133354	flowers-plants	W פרחי ענק פיקנטים במשקל	unclear product ("giant spicy flowers" by weight: snack or spice)
 134392	hygiene	W בדיקה	not a product
 136820	other	דפי מנטה קפה	unclear product
@@ -1415,3 +1389,9 @@
 145502	skincare-cosmetics	תכולה 5 ק"ג - פיקסי	unclear product
 145629	home-cleaners	לסס ספריי דרמה פנינה	unclear product
 145739	yellow-cheese	משענת גב ביצים	unclear product
+45557	other	ארגז פלסטיק לבקבוק ח	not a product (crate deposit)
+80644	other	ארגז פלסטיק טמפו	not a product (crate deposit)
+86879	other	ארגז חלב	not a product (crate deposit)
+93832	other	ארגז פלסטיק בירה חוז	not a product (crate deposit)
+94614	other	ארגז גבינה	not a product (crate deposit)
+145765	other	ארגז קרלסברג ריק	not a product (crate deposit)

@@ -1,16 +1,16 @@
 # Full review of the product sorting
 
-Updated 2026-12-04 12:02 UTC
+Updated 2026-12-04 17:56 UTC
 
 | | |
 |---|---|
 | Names checked | 145,999 (and 2,000 in the first test) of 145,999 (100.0%) |
 | Rounds done | 730 of 730 |
-| Moved to another category | 20,663 |
-| Moved to another shelf, same category | 3,744 |
-| Unsure, kept for later | 1,417 (unsure.tsv) |
+| Moved to another category | 21,384 |
+| Moved to another shelf, same category | 3,832 |
+| Unsure, kept for later | 1,397 (unsure.tsv) |
 | Working time | 375.0 hours |
-| Since the start | 84.4 hours (with breaks) |
+| Since the start | 90.3 hours (with breaks) |
 | Time left at this pace | about 0.0 hours of work |
 | Tokens, estimated | about 8,449,878 so far, 11,575 a round |
 
