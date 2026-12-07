@@ -21,6 +21,7 @@ import { PassThrough } from 'node:stream';
 import { gunzipSync, inflateRawSync } from 'node:zlib';
 import { writeAisles } from './categories/classify.mjs';
 import { writeWordTable } from './categories/word-table.mjs';
+import { sizeCode, sizeFromFile } from './pack-size.mjs';
 
 const config = JSON.parse(await fs.readFile(new URL('./config.json', import.meta.url), 'utf8'));
 const OUT = new URL('./out/', import.meta.url);
@@ -1237,12 +1238,15 @@ async function lastDeals(id, chainKey) {
 function addBranch(chainData, entry, items) {
   const places = new Int32Array(items.length);
   const prices = new Float64Array(items.length);
-  items.forEach(([code, name, price, weighted], i) => {
+  items.forEach(([code, name, price, weighted, size], i) => {
     let place = chainData.index.get(code);
     if (place === undefined) {
       place = chainData.products.length;
       chainData.index.set(code, place);
-      chainData.products.push([code, name, weighted]);
+      // [barcode, name, by weight, aisle (-1 until writeAisles), package size ("" unknown)].
+      chainData.products.push([code, name, weighted, -1, size ?? '']);
+    } else if (size && !chainData.products[place][4]) {
+      chainData.products[place][4] = size;
     }
     places[i] = place;
     prices[i] = price;
@@ -1299,7 +1303,7 @@ async function lastItems(branch) {
     const products = lastChains.get(branch.chain)?.products;
     if (products?.length === prices.length) {
       return prices.flatMap((price, i) =>
-        price ? [[products[i][0], products[i][1], price, products[i][2]]] : []
+        price ? [[products[i][0], products[i][1], price, products[i][2], products[i][4] ?? '']] : []
       );
     }
   }
@@ -1392,7 +1396,23 @@ async function readChain(chain) {
         addBranch(
           chainData,
           { ...entry, products: items.length, sourceFile: file, pricesFrom: report.builtAt },
-          items.map((item) => [item[0], item[1], item[3], item[7]])
+          items.map((item) => [
+            item[0],
+            item[1],
+            item[3],
+            item[7],
+            // Its package size from the file (see pack-size.mjs), "" when it says none.
+            sizeCode(
+              sizeFromFile({
+                quantity: item[4],
+                unit: item[5],
+                unitOfMeasure: item[5],
+                unitPrice: item[6],
+                price: item[3],
+                weighted: item[7] === 1,
+              })
+            ),
+          ])
         );
         chainReport.read++;
         // Its promotions (for its deals): if there's time, else last time's deals.

@@ -13,6 +13,7 @@
  */
 import fs from 'node:fs/promises';
 import { aisleOf, productWord, weighedAisle, wordsOf } from './rules.mjs';
+import { chooseSize, sizeCode, sizeInName } from '../pack-size.mjs';
 import { reviewedAisles } from './reviewed/table.mjs';
 
 // How sure the words must be to sort a product no rule knows.
@@ -95,7 +96,8 @@ export function classifyAll(products, framework) {
 
 /**
  * Adds each product's aisle to every chains/<key>.json under `outDir`: its products
- * become [barcode, name, by weight, aisle (index into `aisles`, -1: not known)].
+ * become [barcode, name, by weight, aisle (index into `aisles`, -1: not known), package size
+ * ("700g", "1000ml", "6u"; "": not known)].
  * A barcode is sorted once, by its fullest name in any chain.
  */
 export async function writeAisles(outDir, framework) {
@@ -117,12 +119,41 @@ export async function writeAisles(outDir, framework) {
   const tabs = framework.tabs.flatMap((tab) => tab.aisles.map(() => tab.id));
   const place = new Map(aisles.map((id, i) => [id, i]));
   const byCode = new Map(codes.map((code, i) => [code, found[i] ? place.get(found[i]) : -1]));
+  // Each barcode's package size: from any chain's price file, checked against the
+  // size in its fullest name (see pack-size.mjs). A product with neither has "".
+  const fileSizes = new Map();
+  for (const [, { products }] of chains) {
+    for (const [code, , , , size] of products) if (size && !fileSizes.has(code)) fileSizes.set(code, size);
+  }
+  const decode = (text) => {
+    const match = /^([\d.]+)(g|ml|u)$/.exec(text ?? '');
+    return match ? { amount: Number(match[1]), kind: match[2] } : null;
+  };
+  // How many barcodes got their size from where (reported in report.json).
+  const sizeReport = { file: 0, name: 0, 'name-over-file': 0, none: 0 };
+  const sizeOf = new Map();
+  for (const code of codes) {
+    const { size, source } = chooseSize(decode(fileSizes.get(code)), sizeInName(fullest.get(code)[0]));
+    sizeReport[source]++;
+    sizeOf.set(code, sizeCode(size));
+  }
   for (const [file, data] of chains) {
     data.aisles = aisles;
     data.tabs = tabs;
-    data.products = data.products.map(([code, name, weighted]) => [code, name, weighted, byCode.get(code) ?? -1]);
+    data.products = data.products.map(([code, name, weighted]) => [
+      code,
+      name,
+      weighted,
+      byCode.get(code) ?? -1,
+      sizeOf.get(code) ?? '',
+    ]);
     await fs.writeFile(new URL(file, dir), JSON.stringify(data));
   }
   const known = found.filter(Boolean).length;
-  return { products: codes.length, sorted: known, share: Math.round((1000 * known) / codes.length) / 10 };
+  return {
+    products: codes.length,
+    sorted: known,
+    share: Math.round((1000 * known) / codes.length) / 10,
+    sizes: sizeReport,
+  };
 }
