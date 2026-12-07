@@ -16,17 +16,37 @@ const InName = [
 const Times = new RegExp(`(\\d+)\\s*[*xX×]\\s*${Num}`);
 const parse = (text) => Number(String(text).replace(',', '.'));
 
-/** The size in a name: { kind: 'g'|'ml'|'u', amount }, or null. */
+// An amount next to one of these is what's in the food ("חלבון 20 גרם": 20 g of protein), not the package.
+const Nutrient = /(?:חלבון|סוכר|שומן|פחמימות|סיבים|נתרן|מלח|קלוריות)/;
+const NutrientBefore = new RegExp(`${Nutrient.source}\\s*$`);
+const NutrientAfter = new RegExp(`^\\s*${Nutrient.source}`);
+const FoodAmountMax = 60;
+
+/**
+ * The size in a name: { kind: 'g'|'ml'|'u', amount }, or null. With several ("חלבון 20
+ * גרם 200ג"), amounts of protein, sugar and the like are left out, and of the others
+ * the biggest is the package.
+ */
 export function sizeInName(name) {
+  const text = String(name ?? '');
   for (const [pattern, kind, factor] of InName) {
-    const found = String(name ?? '').match(pattern);
-    if (!found) continue;
-    let amount = parse(found[1]) * factor;
-    const times = name.match(Times);
-    // "4 * 100 גרם": 4 packs of 100 g.
-    if (times && Math.abs(parse(times[2]) * factor - amount) < 0.001) amount *= Number(times[1]);
-    // A few grams or millilitres is a misreading ("3ג" in "ענק3ג").
-    if (amount > 0 && (kind === 'u' || amount >= 10)) return { kind, amount };
+    let best = null;
+    for (const found of text.matchAll(new RegExp(pattern.source, 'g'))) {
+      let amount = parse(found[1]) * factor;
+      const at = found.index ?? 0;
+      const food =
+        amount <= FoodAmountMax &&
+        (NutrientBefore.test(text.slice(0, at)) || NutrientAfter.test(text.slice(at + found[0].length)));
+      if (food) continue;
+      const times = text.match(Times);
+      // "4 * 100 גרם": 4 packs of 100 g.
+      if (times && Math.abs(parse(times[2]) * factor - amount) < 0.001) amount *= Number(times[1]);
+      // A few grams or millilitres is a misreading ("3ג" in "ענק3ג").
+      if (amount > 0 && (kind === 'u' || amount >= 10) && (!best || amount > best.amount)) {
+        best = { kind, amount };
+      }
+    }
+    if (best) return best;
   }
   return null;
 }
