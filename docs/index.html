@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grocery control</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f9d55">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Control">
 <style>
   :root{--bg:#f6f6f4;--card:#fff;--ink:#1c1c1e;--mute:#6b6b70;--line:#e3e3df;--ok:#1f9d55;--warn:#d98a00;--bad:#c0392b}
   @media (prefers-color-scheme:dark){:root{--bg:#141416;--card:#1e1e21;--ink:#f2f2f3;--mute:#9a9aa1;--line:#2d2d31}}
@@ -101,6 +108,9 @@ async function runs() {
     }).join('') + '</table>';
   } catch { box.textContent = 'Could not load the runs (GitHub limits anonymous requests; try again in a few minutes).'; }
 }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Refresh the page's numbers every minute while it's open.
+setInterval(() => { load().catch(() => {}); runs(); }, 60000);
 load().catch((e) => { document.getElementById('sub').textContent = 'Could not load the data: ' + e.message; });
 runs();
 </script>
