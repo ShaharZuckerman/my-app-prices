@@ -37,6 +37,9 @@ jobs:
       - run: node build.mjs
         env:
           RUN_AT: github
+          # The build outgrew node's default heap (about 4 GB): it ran out of memory every
+          # night since 8 Dec. The runner has 16 GB.
+          NODE_OPTIONS: --max-old-space-size=10240
       # Only the newest files are kept: the data branch is replaced each night.
       - name: Publish to the data branch
         run: |
