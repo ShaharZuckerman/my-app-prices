@@ -34,6 +34,14 @@
   .banner{border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#fff}
   .banner.ok{background:var(--ok)}.banner.warn{background:var(--warn)}.banner.bad{background:var(--bad)}
   a{color:inherit}
+  .login{display:grid;gap:8px;max-width:340px}
+  input,button{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  button{background:var(--ok);color:#fff;border:0;cursor:pointer}
+  .find{width:100%;margin-bottom:10px}
+  .house{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:2px 12px}
+  .house summary{cursor:pointer;padding:10px 0}
+  .house .inner{padding:0 0 10px}.house h3{font-size:13px;margin:10px 0 4px;color:var(--mute)}
+  .house ul{margin:0;padding-inline-start:18px}
 </style>
 </head>
 <body>
@@ -44,6 +52,7 @@
   <div class="tiles" id="tiles"></div>
   <div class="card"><h2>Chains</h2><div class="scroll"><table id="chains"></table></div>
     <p class="mute" style="font-size:12px;margin:10px 0 0">Newest data = the newest branch price file we have for the chain. Green: today or yesterday. Orange: 2–3 days old. Red: older. "Kept" = branches carried over from the previous run because no fresh file was read.</p></div>
+  <div class="card"><h2>Users and their lists</h2><div id="users"><p class="mute">Loading…</p></div></div>
   <div class="card"><h2>Nightly builds (GitHub)</h2><div id="runs">Loading…</div></div>
 </main>
 <script>
@@ -114,5 +123,6 @@ setInterval(() => { load().catch(() => {}); runs(); }, 60000);
 load().catch((e) => { document.getElementById('sub').textContent = 'Could not load the data: ' + e.message; });
 runs();
 </script>
+<script type="module" src="users.js"></script>
 </body>
 </html>
