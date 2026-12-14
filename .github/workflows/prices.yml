@@ -11,6 +11,8 @@ on:
     - cron: '17 4 * * *'
   push:
     branches: [main]
+    # The status page (docs/) doesn't need a new build.
+    paths-ignore: ['docs/**']
   workflow_dispatch:
 
 permissions:
