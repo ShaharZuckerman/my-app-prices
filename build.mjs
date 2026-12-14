@@ -1149,6 +1149,9 @@ function newChain() {
 // A promotion covering more products than this isn't a product's price (one of
 // Dabbah's covers all 43,182, "buy 200").
 const MaxDealProducts = 300;
+// A deal under this share of the shelf price isn't a price (₪0.01 'prices' of gift
+// and linked-product promotions: Keshet Teamim, Fresh Market, Stop Market…).
+const MinDealShare = 0.05;
 // Not a real deal: tests, bag sales, coupons.
 const NotADeal = /טסט|test|שקי(ו)?ת|קופון/i;
 
@@ -1196,6 +1199,9 @@ function dealsOf(promos, ownPrices) {
           ? promo.discountedPricePerMida
           : promo.discountedPrice;
       if (!(total > 0) || total / count >= own.price - 0.005) continue;
+      // Not a price: a promotion's placeholder (1 agora for a gift or a linked product,
+      // or a per-100 g figure on a weighed one), far under any real sale.
+      if (total < MinDealShare * own.price * count) continue;
       const key = `${own.code}|${count}|${audience}|${minimum}`;
       const deal = [
         own.code,
