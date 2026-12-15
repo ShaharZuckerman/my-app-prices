@@ -446,6 +446,7 @@ async function cerberus(chain) {
   const folder = chain.folder ? `/${chain.folder}/` : '/';
   const names = (await client.list(folder)).map((file) => file.name);
   console.log(`${chain.key}: ${names.length} files on the server`);
+  if (names.length <= 20) console.log(`${chain.key}: files: ${names.join(", ")}`);
   // For report.json: what the files are called (to see why a branch's file isn't found).
   chain.fileSample = {
     total: names.length,
