@@ -29,6 +29,9 @@
   .scroll{overflow-x:auto}
   .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
   .ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+  .logo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:26px;margin-inline-end:8px;background:#fff;border:1px solid var(--line);border-radius:6px;vertical-align:middle;padding:2px}
+  .logo img{max-width:100%;max-height:100%;object-fit:contain}
+  .pill.home{color:var(--warn);border-color:var(--warn)}
   .pill{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
   .err{color:var(--bad)}.mute{color:var(--mute)}
   .banner{border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#fff}
@@ -51,7 +54,7 @@
   <div id="banner"></div>
   <div class="tiles" id="tiles"></div>
   <div class="card"><h2>Chains</h2><div class="scroll"><table id="chains"></table></div>
-    <p class="mute" style="font-size:12px;margin:10px 0 0">Newest data = the newest branch price file we have for the chain. Green: today or yesterday. Orange: 2–3 days old. Red: older. "Kept" = branches carried over from the previous run because no fresh file was read.</p></div>
+    <p class="mute" style="font-size:12px;margin:10px 0 0">Updated by: ☁️ GitHub rebuilds these every night by itself; 💻 the chains marked \"Your computer\" only update when your computer runs the 08:30 task. Newest data = the newest branch price file we have for the chain. Green: today or yesterday. Orange: 2–3 days old. Red: older. "Kept" = branches carried over from the previous run because no fresh file was read.</p></div>
   <div class="card"><h2>Users and their lists</h2><div id="users"><p class="mute">Loading…</p></div></div>
   <div class="card"><h2>Nightly builds (GitHub)</h2><div id="runs">Loading…</div></div>
 </main>
@@ -62,6 +65,9 @@ const days = (iso) => Math.floor((Date.now() - new Date(iso).getTime()) / 864e5)
 const ago = (iso) => { const d = days(iso); const h = Math.floor((Date.now()-new Date(iso))/36e5);
   return d >= 1 ? `${d} day${d>1?'s':''} ago` : `${h} h ago`; };
 const level = (d) => d <= 1 ? 'ok' : d <= 3 ? 'warn' : 'bad';
+// Which chains are filled in by the computer at home (the others are read by GitHub every night).
+// Keep in step with "israel": true in config.json.
+const HOME_CHAINS = new Set(['carrefour', 'victory', 'h-cohen', 'mahsanei-hashuk', 'hazi-hinam', 'super-pharm', 'kt']);
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
 async function load() {
@@ -95,13 +101,14 @@ async function load() {
   const rows = keys.map((k) => {
     const r = report.chains[k], c = byChain.get(k);
     const d = c ? days(c.newest) : 999;
-    return {k, name: c?.name ?? k, n: c?.n ?? 0, read: r.read ?? 0, kept: r.kept ?? 0,
+    return {k, home: HOME_CHAINS.has(k), name: c?.name ?? k, n: c?.n ?? 0, read: r.read ?? 0, kept: r.kept ?? 0,
       errs: r.errors?.length ?? 0, deals: Math.round(r.deals ?? 0), newest: c?.newest, d, errList: r.errors ?? []};
   }).sort((a, b) => b.d - a.d || b.n - a.n);
   document.getElementById('chains').innerHTML =
-    '<tr><th>Chain</th><th>Branches</th><th>Read</th><th>Kept</th><th>Errors</th><th>Deals</th><th>Newest data</th></tr>' +
+    '<tr><th>Chain</th><th>Updated by</th><th>Branches</th><th>Read</th><th>Kept</th><th>Errors</th><th>Deals</th><th>Newest data</th></tr>' +
     rows.map((r) => `<tr title="${esc(r.errList.slice(0,5).join('\n'))}">
-      <td><span class="dot ${level(r.d)}"></span>${esc(r.name)}</td><td>${r.n}</td><td>${r.read}</td>
+      <td><span class="dot ${level(r.d)}"></span><span class="logo"><img src="logos/${esc(r.k)}.png" alt="" onerror="this.style.display='none'"></span>${esc(r.name)}</td>
+      <td>${r.home ? '<span class="pill home">💻 Your computer · 08:30</span>' : '<span class="pill">☁️ GitHub · every night</span>'}</td><td>${r.n}</td><td>${r.read}</td>
       <td>${r.kept || '–'}</td><td class="${r.errs ? 'err' : 'mute'}">${r.errs || '–'}</td><td>${r.deals.toLocaleString()}</td>
       <td>${r.newest ? ago(r.newest) : '–'} <span class="pill">${r.newest ? r.newest.slice(0,10) : ''}</span></td></tr>`).join('');
 }
