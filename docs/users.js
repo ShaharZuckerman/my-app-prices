@@ -104,6 +104,7 @@ function summarize(data) {
 }
 
 function show(data) {
+  window.dispatchEvent(new CustomEvent('appdata', { detail: data }));
   const S = summarize(data);
   const tiles = [
     [data.users.length, 'users'], [S.hs.length, 'households'],

@@ -33,6 +33,11 @@
   .logo img{max-width:100%;max-height:100%;object-fit:contain}
   .pill.home{color:var(--warn);border-color:var(--warn)}
   .pill{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+  .acct{padding:10px 0;border-top:1px solid var(--line)}.acct:first-child{border-top:0}
+  .acct-h{display:flex;justify-content:space-between;gap:8px}.acct a{color:var(--mute);font-size:13px}
+  .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+  .small{font-size:12px}
   .err{color:var(--bad)}.mute{color:var(--mute)}
   .banner{border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#fff}
   .banner.ok{background:var(--ok)}.banner.warn{background:var(--warn)}.banner.bad{background:var(--bad)}
@@ -56,6 +61,7 @@
   <div class="card"><h2>Chains</h2><div class="scroll"><table id="chains"></table></div>
     <p class="mute" style="font-size:12px;margin:10px 0 0">Updated by: ☁️ GitHub rebuilds these every night by itself; 💻 the chains marked \"Your computer\" only update when your computer runs the 08:30 task. Newest data = the newest branch price file we have for the chain. Green: today or yesterday. Orange: 2–3 days old. Red: older. "Kept" = branches carried over from the previous run because no fresh file was read.</p></div>
   <div class="card"><h2>Users and their lists</h2><div id="users"><p class="mute">Loading…</p></div></div>
+  <div class="card"><h2>Accounts and storage</h2><div id="accounts"></div></div>
   <div class="card"><h2>Nightly builds (GitHub)</h2><div id="runs">Loading…</div></div>
 </main>
 <script>
@@ -130,6 +136,7 @@ setInterval(() => { load().catch(() => {}); runs(); }, 60000);
 load().catch((e) => { document.getElementById('sub').textContent = 'Could not load the data: ' + e.message; });
 runs();
 </script>
+<script type="module" src="accounts.js"></script>
 <script type="module" src="users.js"></script>
 </body>
 </html>
