@@ -38,6 +38,10 @@
   .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}
   .bar i{display:block;height:100%;border-radius:99px;background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
   .small{font-size:12px}
+  .tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:8px 0;margin-bottom:10px;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;white-space:nowrap;font:inherit;font-size:14px;padding:9px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  section[data-tab]{display:none}section[data-tab].on{display:block}
   .err{color:var(--bad)}.mute{color:var(--mute)}
   .banner{border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#fff}
   .banner.ok{background:var(--ok)}.banner.warn{background:var(--warn)}.banner.bad{background:var(--bad)}
@@ -56,14 +60,39 @@
 <main>
   <h1>Grocery control</h1>
   <div class="sub" id="sub">Loading…</div>
+  <nav class="tabs" id="tabs"><button data-tab="status">📊 Status</button><button data-tab="users">👥 Users</button><button data-tab="accounts">🗄️ Accounts</button><button data-tab="builds">🛠️ Builds</button></nav>
+  <section data-tab="status">
   <div id="banner"></div>
   <div class="tiles" id="tiles"></div>
   <div class="card"><h2>Chains</h2><div class="scroll"><table id="chains"></table></div>
     <p class="mute" style="font-size:12px;margin:10px 0 0">Updated by: ☁️ GitHub rebuilds these every night by itself; 💻 the chains marked \"Your computer\" only update when your computer runs the 08:30 task. Newest data = the newest branch price file we have for the chain. Green: today or yesterday. Orange: 2–3 days old. Red: older. "Kept" = branches carried over from the previous run because no fresh file was read.</p></div>
+  </section>
+  <section data-tab="users">
   <div class="card"><h2>Users and their lists</h2><div id="users"><p class="mute">Loading…</p></div></div>
+  </section>
+  <section data-tab="accounts">
   <div class="card"><h2>Accounts and storage</h2><div id="accounts"></div></div>
+  </section>
+  <section data-tab="builds">
   <div class="card"><h2>Nightly builds (GitHub)</h2><div id="runs">Loading…</div></div>
+  </section>
 </main>
+<script>
+(() => {
+  const names = ['status', 'users', 'accounts', 'builds'];
+  const show = (name) => {
+    if (!names.includes(name)) name = 'status';
+    document.querySelectorAll('[data-tab]').forEach((el) => el.classList.toggle('on', el.dataset.tab === name));
+    try { sessionStorage.setItem('tab', name); } catch {}
+    history.replaceState(null, '', '#' + name);
+    scrollTo(0, 0);
+  };
+  document.getElementById('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.tab); });
+  let first = location.hash.slice(1);
+  if (!first) { try { first = sessionStorage.getItem('tab') || ''; } catch {} }
+  show(first);
+})();
+</script>
 <script>
 const REPO = 'ShaharZuckerman/my-app-prices';
 const RAW = `https://raw.githubusercontent.com/${REPO}/data/`;
