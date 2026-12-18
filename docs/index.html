@@ -68,6 +68,7 @@
   <div class="tiles" id="tiles"></div>
   <div class="card"><h2>Chains</h2><div class="scroll"><table id="chains"></table></div>
     <p class="mute" style="font-size:12px;margin:10px 0 0">Updated by: ☁️ GitHub rebuilds these every night by itself; 💻 the chains marked \"Your computer\" only update when your computer runs the 08:30 task. Newest data = the newest branch price file we have for the chain. Green: today or yesterday. Orange: 2–3 days old. Red: older. "Kept" = branches carried over from the previous run because no fresh file was read.</p></div>
+  <div class="card"><h2>What happens to the chains' promotions</h2><div id="dealstats"><p class="mute">Loading…</p></div></div>
   </section>
   <section data-tab="users">
   <div class="card"><h2>Users and their lists</h2><div id="users"><p class="mute">Loading…</p></div></div>
@@ -149,6 +150,60 @@ async function load() {
       <td>${r.home ? '<span class="pill home">💻 Your computer · 08:30</span>' : '<span class="pill">☁️ GitHub · every night</span>'}</td><td>${r.n}</td><td>${r.read}</td>
       <td>${r.kept || '–'}</td><td class="${r.errs ? 'err' : 'mute'}">${r.errs || '–'}</td><td>${r.deals.toLocaleString()}</td>
       <td>${r.newest ? ago(r.newest) : '–'} <span class="pill">${r.newest ? r.newest.slice(0,10) : ''}</span></td></tr>`).join('');
+  dealStats(report);
+}
+
+// The reasons in report.json's dealStats (see newDealStats in build.mjs), in words.
+const DROPPED = {
+  otherAudience: 'For another club (not the chain\'s own or its credit card)',
+  coupon: 'Needs a coupon',
+  gift: 'A gift ("buy X, get Y")',
+  noProducts: 'No products listed',
+  tooManyProducts: 'Store-wide (over 300 products, e.g. "spend ₪200")',
+  notADeal: 'A test, bags or a coupon in words',
+  fractionalAmount: 'A part-amount of something not weighed (1.5 units)',
+  notSoldHere: 'None of its products has a price in the branch',
+  notCheaper: 'Not cheaper than the shelf price',
+  placeholderPrice: 'A placeholder price (₪0.01 and such)',
+};
+const SIMPLIFIED = {
+  weighedMinimum: 'Minimum weight lost ("3 kg for ₪90" shown as ₪30 a kg)',
+  mixAndMatch: 'Several products ("any 3 for ₪20") shown per product',
+  severalGroups: 'Several groups of conditions, only the first read',
+};
+
+/** Per chain: its promotions today, kept, dropped (why) and kept-but-simplified, with examples. */
+function dealStats(report) {
+  const box = document.getElementById('dealstats');
+  const chains = Object.entries(report.chains).filter(([, r]) => r.dealStats);
+  if (chains.length === 0) {
+    box.innerHTML = '<p class="mute">Not counted yet: it appears after the next price update (tonight\'s, or your computer\'s run).</p>';
+    return;
+  }
+  const pct = (n, of) => (of ? `${Math.round((100 * n) / of)}%` : '–');
+  const list = (byReason, names, examples) =>
+    Object.entries(byReason)
+      .sort((a, b) => b[1] - a[1])
+      .map(([reason, n]) => `<li>${n.toLocaleString()} · ${esc(names[reason] ?? reason)}${
+        examples?.[reason]?.length ? `<br><span class="mute small" dir="auto">${examples[reason].map(esc).join(' · ')}</span>` : ''}</li>`)
+      .join('');
+  box.innerHTML = '<p class="mute small">Each promotion counted once per chain, however many branches have it. "Today" leaves out the ones over or not started. Kept = it gave the app at least one deal.</p>' +
+    chains
+      .sort((a, b) => (b[1].dealStats.promotions ?? 0) - (a[1].dealStats.promotions ?? 0))
+      .map(([key, r]) => {
+        const s = r.dealStats;
+        const today = (s.promotions ?? 0) - (s.notNow ?? 0);
+        const dropped = Object.values(s.dropped ?? {}).reduce((a, b) => a + b, 0);
+        const simplified = Object.values(s.simplified ?? {}).reduce((a, b) => a + b, 0);
+        return `<details class="house"><summary><span class="logo"><img src="logos/${esc(key)}.png" alt="" onerror="this.style.display='none'"></span>
+          <b>${esc(key)}</b> · ${today.toLocaleString()} today · kept ${pct(s.kept, today)} · dropped ${pct(dropped, today)}
+          ${simplified ? `· <span style="color:var(--warn)">simplified ${simplified.toLocaleString()}</span>` : ''}
+          ${s.countedAt ? `<span class="mute small">(${ago(s.countedAt)})</span>` : ''}</summary><div class="inner">
+          ${simplified ? `<h3>Kept, but a condition is lost</h3><ul>${list(s.simplified, SIMPLIFIED, s.examples)}</ul>` : ''}
+          ${dropped ? `<h3>Dropped</h3><ul>${list(s.dropped, DROPPED, s.examples)}</ul>` : ''}
+        </div></details>`;
+      })
+      .join('');
 }
 
 async function runs() {

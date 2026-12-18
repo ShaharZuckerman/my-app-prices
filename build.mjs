@@ -207,6 +207,8 @@ function readPromos(fileText) {
       giftCount: number(promo.additionalgiftcount),
       isWeighted: text(pick('isweightedpromo') ?? pick('bisweighted')) === '1',
       allowMultiple: text(promo.allowmultiplediscounts) === '1',
+      // How many groups of conditions it has (only the first group's are read).
+      groups: findAll(promo, 'group').length,
       items: lines.filter((line) => !isGift(line)).map((line) => text(line.itemcode)),
       gifts: lines.filter(isGift).map((line) => text(line.itemcode)),
     };
@@ -1104,6 +1106,8 @@ const previousBranches =
   [];
 const lastTime = new Map(previousBranches.map((branch) => [branch.id, branch]));
 const previousPlaces = (await readPrevious('places.json'))?.cityCenters ?? {};
+// Last time's report (each chain's count of its promotions, kept when not read now).
+const previousReport = await readPrevious('report.json');
 for (const [city, [lat, lng]] of Object.entries(previousPlaces)) {
   cityCenters.set(city, { lat, lng });
 }
@@ -1133,7 +1137,7 @@ const branches = [];
 // A chain's products, as they're added: barcode → its place in chains/<key>.json, and
 // for each of its branches, which products it has and their prices.
 function newChain() {
-  return { index: new Map(), products: [], branches: [], promos: new Map() };
+  return { index: new Map(), products: [], branches: [], promos: new Map(), dealStats: newDealStats() };
 }
 
 // ---- Deals (deals/<branch id>.json) --------------------------------------------
@@ -1182,7 +1186,7 @@ function dayNumber(when) {
  * A branch's deals (see above), from its promotions and its own prices
  * (barcode → price, the barcode as in its price file).
  */
-function dealsOf(promos, ownPrices) {
+function dealsOf(promos, ownPrices, stats = newDealStats()) {
   const now = Date.now();
   const byPrice = new Map();
   for (const [code, price] of ownPrices) byPrice.set(stripZeros(code), { code, price });
@@ -1190,18 +1194,29 @@ function dealsOf(promos, ownPrices) {
   const best = new Map();
   for (const promo of promos) {
     const audience = DealAudience[promo.audience];
-    if (audience === undefined || promo.isCoupon) continue;
-    if (promo.gifts.length > 0 || (promo.giftCount ?? 0) > 0) continue;
-    const minimum = Math.max(0, promo.minPurchase ?? 0);
-    if (promo.items.length === 0 || promo.items.length > MaxDealProducts) continue;
-    if (NotADeal.test(promo.description)) continue;
+    const drop = (reason) => noteDeal(stats, 'dropped', reason, promo);
+    stats.all.add(promoKey(promo));
+    // Over or not started: not counted as dropped (it isn't a deal today).
     const start = promoTime(promo.start);
     const end = promoTime(promo.end);
-    if ((start !== null && start > now) || (end !== null && end < now)) continue;
+    if ((start !== null && start > now) || (end !== null && end < now)) {
+      stats.notNow.add(promoKey(promo));
+      continue;
+    }
+    if (audience === undefined) { drop('otherAudience'); continue; }
+    if (promo.isCoupon) { drop('coupon'); continue; }
+    if (promo.gifts.length > 0 || (promo.giftCount ?? 0) > 0) { drop('gift'); continue; }
+    const minimum = Math.max(0, promo.minPurchase ?? 0);
+    if (promo.items.length === 0) { drop('noProducts'); continue; }
+    if (promo.items.length > MaxDealProducts) { drop('tooManyProducts'); continue; }
+    if (NotADeal.test(promo.description)) { drop('notADeal'); continue; }
     const percent = /%/.test(promo.description) && (promo.discountRate ?? 0) > 0;
     // Weighed: the price per kg, for 1 kg. Otherwise how many (a whole number).
     const count = promo.isWeighted ? 1 : Math.max(1, promo.minQty ?? 1);
-    if (!Number.isInteger(count)) continue;
+    if (!Number.isInteger(count)) { drop('fractionalAmount'); continue; }
+    // Why its products gave no deal (when none did): the last reason seen.
+    let madeDeal = false;
+    let why = 'notSoldHere';
     for (const item of promo.items) {
       const own = byPrice.get(stripZeros(item));
       if (!own || !(own.price > 0)) continue;
@@ -1210,10 +1225,17 @@ function dealsOf(promos, ownPrices) {
         : promo.isWeighted
           ? promo.discountedPricePerMida
           : promo.discountedPrice;
-      if (!(total > 0) || total / count >= own.price - 0.005) continue;
+      if (!(total > 0) || total / count >= own.price - 0.005) {
+        why = 'notCheaper';
+        continue;
+      }
       // Not a price: a promotion's placeholder (1 agora for a gift or a linked product,
       // or a per-100 g figure on a weighed one), far under any real sale.
-      if (total < MinDealShare * own.price * count) continue;
+      if (total < MinDealShare * own.price * count) {
+        why = 'placeholderPrice';
+        continue;
+      }
+      madeDeal = true;
       const key = `${own.code}|${count}|${audience}|${minimum}`;
       const deal = [
         own.code,
@@ -1227,8 +1249,57 @@ function dealsOf(promos, ownPrices) {
       const known = best.get(key);
       if (!known || deal[2] < known[2]) best.set(key, deal);
     }
+    if (!madeDeal) { drop(why); continue; }
+    stats.kept.add(promoKey(promo));
+    // Kept, but something the promotion says is lost on the way (see newDealStats).
+    const simplified = (reason) => noteDeal(stats, 'simplified', reason, promo);
+    if (promo.isWeighted && (promo.minQty ?? 0) > 1.0001) simplified('weighedMinimum');
+    if (count > 1 && promo.items.length > 1) simplified('mixAndMatch');
+    if ((promo.groups ?? 0) > 1) simplified('severalGroups');
   }
   return [...best.values()];
+}
+
+/**
+ * What happens to a chain's promotions on the way to the app, for report.json (the
+ * control website shows it): each counted once (by its id) however many branches
+ * have it. `kept`: gave at least one deal. `dropped` (with why): gave none —
+ * otherAudience (a club that isn't the chain's own or its card), coupon, gift (buy X
+ * get Y), noProducts, tooManyProducts (store-wide, "buy for ₪200"), notADeal (a
+ * test, bags, a coupon in words), fractionalAmount (1.5 of something not weighed),
+ * notSoldHere (none of its products has a price in the branch), notCheaper (not
+ * under the shelf price), placeholderPrice (₪0.01 and such). `simplified`: kept, but
+ * a condition is lost — weighedMinimum ("3 kg for ₪90" shown as ₪30 a kg),
+ * mixAndMatch (several products, "any 3 for ₪20", shown per product), severalGroups
+ * (only the first group's conditions read). `notNow`: over or not started yet.
+ */
+function newDealStats() {
+  return { all: new Set(), notNow: new Set(), kept: new Set(), dropped: {}, simplified: {}, examples: {} };
+}
+
+// A promotion's id in its chain (some chains reuse ids: the description too).
+const promoKey = (promo) => `${promo.id}|${promo.description}`;
+
+function noteDeal(stats, kind, reason, promo) {
+  (stats[kind][reason] ??= new Set()).add(promoKey(promo));
+  const examples = (stats.examples[reason] ??= []);
+  if (examples.length < 5 && promo.description && !examples.includes(promo.description)) {
+    examples.push(promo.description);
+  }
+}
+
+/** The counts of newDealStats, as written in report.json. */
+function dealStatsReport(stats) {
+  const counts = (byReason) =>
+    Object.fromEntries(Object.entries(byReason).map(([reason, ids]) => [reason, ids.size]));
+  return {
+    promotions: stats.all.size,
+    notNow: stats.notNow.size,
+    kept: stats.kept.size,
+    dropped: counts(stats.dropped),
+    simplified: counts(stats.simplified),
+    examples: stats.examples,
+  };
 }
 
 /**
@@ -1296,7 +1367,8 @@ async function writeChain(chain, chainData) {
     const deals = promos
       ? dealsOf(
           promos,
-          [...places].map((place, i) => [chainData.products[place][0], prices[i]])
+          [...places].map((place, i) => [chainData.products[place][0], prices[i]]),
+          chainData.dealStats
         )
       : await lastDeals(id, chain.key);
     // Flat, by place in this run's product list (a product no longer listed: left out).
@@ -1473,6 +1545,12 @@ async function readChain(chain) {
   } finally {
     source?.close();
     await writeChain(chain, chainData);
+    // What happened to its promotions (see newDealStats): tonight's, or else last
+    // time's count (its promotions weren't read this time).
+    chainReport.dealStats =
+      chainData.dealStats.all.size > 0
+        ? { ...dealStatsReport(chainData.dealStats), countedAt: report.builtAt }
+        : previousReport?.chains?.[chain.key]?.dealStats;
   }
 }
 

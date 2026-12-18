@@ -116,7 +116,14 @@ weighed products), the last day (20261130), for whom (0 everyone, 1 the chain's
 club, 2 its credit card) and the minimum purchase (0: none). Left out: coupons,
 gifts, deals for other groups, more than 300 products, tests and bag sales, and
 deals not cheaper than the branch's own price. A branch whose promotions couldn't
-be read keeps last time's deals that are still valid. Where a promotion limits how many a customer may buy
+be read keeps last time's deals that are still valid.
+
+What happens to each chain's promotions is counted in `report.json`
+(`chains.<key>.dealStats`): how many there are today, how many gave the app a deal,
+how many were dropped and why, and how many were kept with a condition lost
+(a minimum weight, "any 3 for ₪20"), with a few of the chain's own descriptions as
+examples. Each promotion is counted once per chain. A chain not read in a run keeps
+last time's count. The control website shows it under Status. Where a promotion limits how many a customer may buy
 (MaxQty, 1–99), `limits/<branch id>.json` holds one number per deal, in the same
 order (0: no limit); the file is left out when no deal has one. `report.json` counts each
 chain's `promosRead` and `deals`.
