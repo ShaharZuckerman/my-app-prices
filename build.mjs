@@ -1112,6 +1112,7 @@ await fs.rm(OUT, { recursive: true, force: true });
 await fs.mkdir(new URL('./branches/', OUT), { recursive: true });
 await fs.mkdir(new URL('./chains/', OUT), { recursive: true });
 await fs.mkdir(new URL('./deals/', OUT), { recursive: true });
+await fs.mkdir(new URL('./limits/', OUT), { recursive: true });
 
 // The groceries on the map first (they help place the branches). If no server
 // answers tonight, last night's list is used.
@@ -1160,6 +1161,16 @@ const NotADeal = /טסט|test|שקי(ו)?ת|קופון/i;
 const DealAudience = { everyone: 0, club: 1, creditCard: 2 };
 
 const stripZeros = (code) => String(code).replace(/^0+(?=\d)/, '');
+
+/**
+ * The most a customer may buy at the deal's price (the promotion's MaxQty), or 0: none
+ * said. Left out when it can't be a limit (under the deal's own count, or 100 and more,
+ * which some chains write for "no limit").
+ */
+function limitOf(maxQty, count) {
+  const most = Number(maxQty);
+  return Number.isInteger(most) && most >= count && most > 0 && most < 100 ? most : 0;
+}
 
 /** "2026-12-05 23:59" → 20261205. */
 function dayNumber(when) {
@@ -1211,6 +1222,7 @@ function dealsOf(promos, ownPrices) {
         dayNumber(promo.end),
         audience,
         minimum,
+        limitOf(promo.maxQty, count),
       ];
       const known = best.get(key);
       if (!known || deal[2] < known[2]) best.set(key, deal);
@@ -1228,6 +1240,8 @@ async function lastDeals(id, chainKey) {
   const today = Number(dayCode(0));
   const flat = await readPrevious(`deals/${id}.json`);
   if (!Array.isArray(flat)) return [];
+  // Each deal's limit, in the same order (limits/<id>.json; none: none).
+  const limits = await readPrevious(`limits/${id}.json`);
   if (!lastChains.has(chainKey)) lastChains.set(chainKey, await readPrevious(`chains/${chainKey}.json`));
   const products = lastChains.get(chainKey)?.products;
   if (!products) return [];
@@ -1235,7 +1249,7 @@ async function lastDeals(id, chainKey) {
   for (let i = 0; i + 5 < flat.length; i += 6) {
     const product = products[flat[i]];
     if (product && (!flat[i + 3] || flat[i + 3] >= today)) {
-      deals.push([product[0], ...flat.slice(i + 1, i + 6)]);
+      deals.push([product[0], ...flat.slice(i + 1, i + 6), Array.isArray(limits) ? (limits[i / 6] ?? 0) : 0]);
     }
   }
   return deals;
@@ -1286,12 +1300,15 @@ async function writeChain(chain, chainData) {
         )
       : await lastDeals(id, chain.key);
     // Flat, by place in this run's product list (a product no longer listed: left out).
-    const flat = deals.flatMap(([code, ...rest]) => {
-      const place = chainData.index.get(code);
-      return place === undefined ? [] : [place, ...rest];
-    });
+    // Each deal's limit (7th) apart, in limits/<id>.json, so older apps reading 6 numbers a deal keep working.
+    const kept = deals.filter(([code]) => chainData.index.get(code) !== undefined);
+    const flat = kept.flatMap(([code, ...rest]) => [chainData.index.get(code), ...rest.slice(0, 5)]);
+    const limits = kept.map((deal) => deal[6] ?? 0);
     if (flat.length > 0) {
       await fs.writeFile(new URL(`./deals/${id}.json`, OUT), JSON.stringify(flat));
+      if (limits.some((most) => most > 0)) {
+        await fs.writeFile(new URL(`./limits/${id}.json`, OUT), JSON.stringify(limits));
+      }
       report.chains[chain.key].deals = (report.chains[chain.key].deals ?? 0) + flat.length / 6;
     }
   }

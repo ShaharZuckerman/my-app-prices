@@ -116,7 +116,9 @@ weighed products), the last day (20261130), for whom (0 everyone, 1 the chain's
 club, 2 its credit card) and the minimum purchase (0: none). Left out: coupons,
 gifts, deals for other groups, more than 300 products, tests and bag sales, and
 deals not cheaper than the branch's own price. A branch whose promotions couldn't
-be read keeps last time's deals that are still valid. `report.json` counts each
+be read keeps last time's deals that are still valid. Where a promotion limits how many a customer may buy
+(MaxQty, 1–99), `limits/<branch id>.json` holds one number per deal, in the same
+order (0: no limit); the file is left out when no deal has one. `report.json` counts each
 chain's `promosRead` and `deals`.
 
 To test a build of a few chains on this computer (nothing is published):
