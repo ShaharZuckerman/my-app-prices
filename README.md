@@ -118,6 +118,12 @@ gifts, deals for other groups, more than 300 products, tests and bag sales, and
 deals not cheaper than the branch's own price. A branch whose promotions couldn't
 be read keeps last time's deals that are still valid.
 
+Each deal's description, as the chain wrote it ("3 ק"ג ב-90 ₪"), is published in
+`texts/<branch id>.json`: `{ words: [each description once], of: [per deal, its
+place in words, -1 for none] }`, in the order of `deals/<branch id>.json`. The app
+shows it on each deal, so the chain's own conditions are always there even where
+the numbers can't say them.
+
 What happens to each chain's promotions is counted in `report.json`
 (`chains.<key>.dealStats`): how many there are today, how many gave the app a deal,
 how many were dropped and why, and how many were kept with a condition lost

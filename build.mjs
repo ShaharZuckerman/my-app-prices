@@ -1117,6 +1117,7 @@ await fs.mkdir(new URL('./branches/', OUT), { recursive: true });
 await fs.mkdir(new URL('./chains/', OUT), { recursive: true });
 await fs.mkdir(new URL('./deals/', OUT), { recursive: true });
 await fs.mkdir(new URL('./limits/', OUT), { recursive: true });
+await fs.mkdir(new URL('./texts/', OUT), { recursive: true });
 
 // The groceries on the map first (they help place the branches). If no server
 // answers tonight, last night's list is used.
@@ -1245,6 +1246,8 @@ function dealsOf(promos, ownPrices, stats = newDealStats()) {
         audience,
         minimum,
         limitOf(promo.maxQty, count),
+        // The chain's own words for it (shown in the app as written).
+        promo.description.replace(/\s+/g, ' ').trim(),
       ];
       const known = best.get(key);
       if (!known || deal[2] < known[2]) best.set(key, deal);
@@ -1311,8 +1314,10 @@ async function lastDeals(id, chainKey) {
   const today = Number(dayCode(0));
   const flat = await readPrevious(`deals/${id}.json`);
   if (!Array.isArray(flat)) return [];
-  // Each deal's limit, in the same order (limits/<id>.json; none: none).
+  // Each deal's limit, in the same order (limits/<id>.json; none: none), and its
+  // chain's words (texts/<id>.json).
   const limits = await readPrevious(`limits/${id}.json`);
+  const texts = await readPrevious(`texts/${id}.json`);
   if (!lastChains.has(chainKey)) lastChains.set(chainKey, await readPrevious(`chains/${chainKey}.json`));
   const products = lastChains.get(chainKey)?.products;
   if (!products) return [];
@@ -1320,7 +1325,12 @@ async function lastDeals(id, chainKey) {
   for (let i = 0; i + 5 < flat.length; i += 6) {
     const product = products[flat[i]];
     if (product && (!flat[i + 3] || flat[i + 3] >= today)) {
-      deals.push([product[0], ...flat.slice(i + 1, i + 6), Array.isArray(limits) ? (limits[i / 6] ?? 0) : 0]);
+      deals.push([
+        product[0],
+        ...flat.slice(i + 1, i + 6),
+        Array.isArray(limits) ? (limits[i / 6] ?? 0) : 0,
+        texts?.words?.[texts.of?.[i / 6]] ?? '',
+      ]);
     }
   }
   return deals;
@@ -1376,10 +1386,26 @@ async function writeChain(chain, chainData) {
     const kept = deals.filter(([code]) => chainData.index.get(code) !== undefined);
     const flat = kept.flatMap(([code, ...rest]) => [chainData.index.get(code), ...rest.slice(0, 5)]);
     const limits = kept.map((deal) => deal[6] ?? 0);
+    // Each deal's description (8th), as written by the chain: texts/<id>.json,
+    // { words: [each description once], of: [per deal, its place in words, -1 none] }.
+    const words = [];
+    const placeOf = new Map();
+    const of = kept.map((deal) => {
+      const said = deal[7] ?? '';
+      if (!said) return -1;
+      if (!placeOf.has(said)) {
+        placeOf.set(said, words.length);
+        words.push(said);
+      }
+      return placeOf.get(said);
+    });
     if (flat.length > 0) {
       await fs.writeFile(new URL(`./deals/${id}.json`, OUT), JSON.stringify(flat));
       if (limits.some((most) => most > 0)) {
         await fs.writeFile(new URL(`./limits/${id}.json`, OUT), JSON.stringify(limits));
+      }
+      if (words.length > 0) {
+        await fs.writeFile(new URL(`./texts/${id}.json`, OUT), JSON.stringify({ words, of }));
       }
       report.chains[chain.key].deals = (report.chains[chain.key].deals ?? 0) + flat.length / 6;
     }
