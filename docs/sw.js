@@ -1,5 +1,5 @@
 // Keeps the page's own files for opening offline; the data is always fetched fresh.
-const CACHE = 'control-v4';
+const CACHE = 'control-v5';
 const FILES = ['./', './index.html', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));
 self.addEventListener('activate', (e) =>

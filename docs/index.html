@@ -38,6 +38,8 @@
   .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0}
   .bar i{display:block;height:100%;border-radius:99px;background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
   .small{font-size:12px}
+  .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:8px}.photos img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
+  button.gal{font:inherit;font-size:14px;padding:8px 12px;margin-top:8px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
   .tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:8px 0;margin-bottom:10px;border-bottom:1px solid var(--line)}
   .tabs button{flex:1;white-space:nowrap;font:inherit;font-size:14px;padding:9px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
   .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -71,6 +73,7 @@
   <div class="card"><h2>Users and their lists</h2><div id="users"><p class="mute">Loading…</p></div></div>
   </section>
   <section data-tab="accounts">
+  <div class="card"><h2>Where is my data?</h2><div id="datasets"></div></div>
   <div class="card"><h2>Accounts and storage</h2><div id="accounts"></div></div>
   </section>
   <section data-tab="builds">
@@ -165,6 +168,7 @@ setInterval(() => { load().catch(() => {}); runs(); }, 60000);
 load().catch((e) => { document.getElementById('sub').textContent = 'Could not load the data: ' + e.message; });
 runs();
 </script>
+<script type="module" src="datasets.js"></script>
 <script type="module" src="accounts.js"></script>
 <script type="module" src="users.js"></script>
 </body>
