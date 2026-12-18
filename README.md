@@ -82,8 +82,9 @@ branches.json says which: manual, chain, address, store, area or unknown.
 Some chains' sites (Carrefour, Victory, H. Cohen, Mahsanei HaShuk, Hazi Hinam,
 Super-Pharm, K.T.) block computers outside Israel, like GitHub's. So a computer
 in Israel also runs the build every morning, `run-at-home.cmd`, from Windows Task
-Scheduler (task "Grocery prices", daily at 08:30, or as soon as the computer is
-on). Those chains are marked `"israel": true` in `config.json`: at home
+Scheduler (task "Grocery prices", set up by `setup-task.ps1`: every time you sign in
+to Windows, and daily at 08:30 or as soon as the computer is on; a run within 6
+hours of the last good one is skipped). Those chains are marked `"israel": true` in `config.json`: at home
 (`RUN_AT=home`) only they are read, and on GitHub (`RUN_AT=github`) only the
 others; each run keeps the other half from the last published files ("kept N
 branches from last time" in report.json). What the last run did is in
