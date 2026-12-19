@@ -1212,9 +1212,19 @@ function dealsOf(promos, ownPrices, stats = newDealStats()) {
     if (promo.items.length > MaxDealProducts) { drop('tooManyProducts'); continue; }
     if (NotADeal.test(promo.description)) { drop('notADeal'); continue; }
     const percent = /%/.test(promo.description) && (promo.discountRate ?? 0) > 0;
-    // Weighed: the price per kg, for 1 kg. Otherwise how many (a whole number).
-    const count = promo.isWeighted ? 1 : Math.max(1, promo.minQty ?? 1);
-    if (!Number.isInteger(count)) { drop('fractionalAmount'); continue; }
+    // Weighed: kg. "₪30 a kg" is 1 (for 1 kg); "3 kg for ₪90" (a minimum weight)
+    // is 3 for 90, so the app says 3 kg and counts the price only from 3 kg on.
+    // Otherwise how many (a whole number).
+    const weighedMinimum = promo.isWeighted && (promo.minQty ?? 0) > 1.0001;
+    const count = promo.isWeighted
+      ? weighedMinimum
+        ? promo.minQty
+        : 1
+      : Math.max(1, promo.minQty ?? 1);
+    if (!Number.isInteger(count)) {
+      drop(promo.isWeighted ? 'weighedPartMinimum' : 'fractionalAmount');
+      continue;
+    }
     // Why its products gave no deal (when none did): the last reason seen.
     let madeDeal = false;
     let why = 'notSoldHere';
@@ -1224,7 +1234,7 @@ function dealsOf(promos, ownPrices, stats = newDealStats()) {
       const total = percent
         ? own.price * count * (1 - promo.discountRate / 100)
         : promo.isWeighted
-          ? promo.discountedPricePerMida
+          ? weighedTotal(promo, count)
           : promo.discountedPrice;
       if (!(total > 0) || total / count >= own.price - 0.005) {
         why = 'notCheaper';
@@ -1256,11 +1266,23 @@ function dealsOf(promos, ownPrices, stats = newDealStats()) {
     stats.kept.add(promoKey(promo));
     // Kept, but something the promotion says is lost on the way (see newDealStats).
     const simplified = (reason) => noteDeal(stats, 'simplified', reason, promo);
-    if (promo.isWeighted && (promo.minQty ?? 0) > 1.0001) simplified('weighedMinimum');
     if (count > 1 && promo.items.length > 1) simplified('mixAndMatch');
     if ((promo.groups ?? 0) > 1) simplified('severalGroups');
   }
   return [...best.values()];
+}
+
+/**
+ * A weighed deal's price for `kg` (its price per kg times the weight): the
+ * promotion's own total when it says one that matches ("3 kg for ₪90": 90, not
+ * 3 × 23.33 = 69.99).
+ */
+function weighedTotal(promo, kg) {
+  const perKg = promo.discountedPricePerMida;
+  if (!(perKg > 0)) return 0;
+  const total = perKg * kg;
+  const said = promo.discountedPrice;
+  return kg > 1 && said > 0 && Math.abs(said - total) <= 0.02 * total ? said : total;
 }
 
 /**
@@ -1270,10 +1292,10 @@ function dealsOf(promos, ownPrices, stats = newDealStats()) {
  * otherAudience (a club that isn't the chain's own or its card), coupon, gift (buy X
  * get Y), noProducts, tooManyProducts (store-wide, "buy for ₪200"), notADeal (a
  * test, bags, a coupon in words), fractionalAmount (1.5 of something not weighed),
+ * weighedPartMinimum (a minimum weight that isn't whole kg, "1.5 kg for ₪45"),
  * notSoldHere (none of its products has a price in the branch), notCheaper (not
  * under the shelf price), placeholderPrice (₪0.01 and such). `simplified`: kept, but
- * a condition is lost — weighedMinimum ("3 kg for ₪90" shown as ₪30 a kg),
- * mixAndMatch (several products, "any 3 for ₪20", shown per product), severalGroups
+ * a condition is lost — mixAndMatch (several products, "any 3 for ₪20", shown per product), severalGroups
  * (only the first group's conditions read). `notNow`: over or not started yet.
  */
 function newDealStats() {

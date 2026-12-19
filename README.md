@@ -122,7 +122,7 @@ Each deal's description, as the chain wrote it ("3 ק"ג ב-90 ₪"), is publish
 `texts/<branch id>.json`: `{ words: [each description once], of: [per deal, its
 place in words, -1 for none] }`, in the order of `deals/<branch id>.json`. The app
 shows it on each deal, so the chain's own conditions are always there even where
-the numbers can't say them.
+the numbers can't say them. A weighed deal with a minimum weight ("3 ק"ג ב-90 ₪") is published as 3 for 90 (kg), not as its price per kg; one whose minimum isn't whole kg is left out.
 
 What happens to each chain's promotions is counted in `report.json`
 (`chains.<key>.dealStats`): how many there are today, how many gave the app a deal,
