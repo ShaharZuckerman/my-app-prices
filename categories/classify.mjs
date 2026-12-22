@@ -94,22 +94,33 @@ export function classifyAll(products, framework) {
   });
 }
 
+// A store's own short code for loose produce (7290000000251): another thing in each
+// chain (oranges at one, ham at another), so it's sorted per chain, by that chain's
+// name. The same rule as the app's (ownCode in use-prices).
+export function ownCode(code, weighted) {
+  const bare = code.replace(/^0+/, '');
+  return !!weighted && (bare.length < 8 || bare.startsWith('729000000'));
+}
+
 /**
  * Adds each product's aisle to every chains/<key>.json under `outDir`: its products
  * become [barcode, name, by weight, aisle (index into `aisles`, -1: not known), package size
  * ("700g", "1000ml", "6u"; "": not known)].
- * A barcode is sorted once, by its fullest name in any chain.
+ * A barcode is sorted once, by its fullest name in any chain (a store's own code:
+ * once in each chain).
  */
 export async function writeAisles(outDir, framework) {
   const dir = new URL('./chains/', outDir);
   const files = (await fs.readdir(dir)).filter((file) => file.endsWith('.json'));
   const chains = await Promise.all(files.map(async (file) => [file, JSON.parse(await fs.readFile(new URL(file, dir), 'utf8'))]));
+  const keyOf = (file, code, weighted) => (ownCode(code, weighted) ? `${file}:${code}` : code);
   const fullest = new Map();
-  for (const [, { products }] of chains) {
+  for (const [file, { products }] of chains) {
     for (const [code, name, weighted] of products) {
-      const known = fullest.get(code);
+      const key = keyOf(file, code, weighted);
+      const known = fullest.get(key);
       const trimmed = (name ?? '').trim();
-      if (!known || trimmed.length > known[0].length) fullest.set(code, [trimmed, weighted || known?.[1] || 0]);
+      if (!known || trimmed.length > known[0].length) fullest.set(key, [trimmed, weighted || known?.[1] || 0]);
       else if (weighted) known[1] = 1;
     }
   }
@@ -122,8 +133,11 @@ export async function writeAisles(outDir, framework) {
   // Each barcode's package size: from any chain's price file, checked against the
   // size in its fullest name (see pack-size.mjs). A product with neither has "".
   const fileSizes = new Map();
-  for (const [, { products }] of chains) {
-    for (const [code, , , , size] of products) if (size && !fileSizes.has(code)) fileSizes.set(code, size);
+  for (const [file, { products }] of chains) {
+    for (const [code, , weighted, , size] of products) {
+      const key = keyOf(file, code, weighted);
+      if (size && !fileSizes.has(key)) fileSizes.set(key, size);
+    }
   }
   const decode = (text) => {
     const match = /^([\d.]+)(g|ml|u)$/.exec(text ?? '');
@@ -144,8 +158,8 @@ export async function writeAisles(outDir, framework) {
       code,
       name,
       weighted,
-      byCode.get(code) ?? -1,
-      sizeOf.get(code) ?? '',
+      byCode.get(keyOf(file, code, weighted)) ?? -1,
+      sizeOf.get(keyOf(file, code, weighted)) ?? '',
     ]);
     await fs.writeFile(new URL(file, dir), JSON.stringify(data));
   }
