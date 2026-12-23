@@ -1508,7 +1508,22 @@ async function readChain(chain) {
       return;
     }
     source = await Sources[chain.source](chain);
-    const found = await source.stores();
+    // The shared server drops old files, and a chain uploads its branches file only
+    // now and then: without one, the price files are still read, for the branches
+    // known from last time.
+    const found = await source.stores().catch((error) => {
+      const known = previousBranches.filter((branch) => branch.chain === chain.key);
+      if (!known.length || !error.message.startsWith('no branches file')) throw error;
+      // (In report.json; not an error: no branch is missing because of it.)
+      chainReport.listFromLastTime = error.message;
+      console.log(`${chain.key}: ${error.message}, using last time's ${known.length} branches`);
+      return known.map(({ id, name, city, address }) => ({
+        storeId: id.slice(chain.key.length + 1),
+        name,
+        city,
+        address,
+      }));
+    });
     chainReport.branches = found.length;
     for (const branch of found) {
       const seen = branch.city || '(none)';
