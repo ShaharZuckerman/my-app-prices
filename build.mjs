@@ -381,11 +381,15 @@ async function laibcatalog(chain) {
 
 const MaxPages = 80;
 
-/** The files linked on a page (or listed in JSON as "url"): file name → full link. */
+/**
+ * The files linked on a page (or listed in JSON as "url"): file name → full link. The
+ * hourly update files (Price…, Promo…) too: not read, but a page with only those isn't
+ * the last one.
+ */
 async function linksOn(url) {
   const page = (await download(url)).toString();
   const links = new Map();
-  for (const [, href] of page.matchAll(/(?:href="|"url":")([^"]*(?:PriceFull|PromoFull|Stores)[^"]*)"/g)) {
+  for (const [, href] of page.matchAll(/(?:href="|"url":")([^"]*(?:PriceFull|PromoFull|Stores|(?:Price|Promo)\d{10})[^"]*)"/g)) {
     const full = new URL(href.replace(/&amp;/g, '&'), url).href;
     links.set(full.split('?')[0].split('/').pop(), full);
   }
@@ -402,7 +406,12 @@ async function linkPages(chain) {
         .replace('{iso}', iso)
         .replace('{dmy}', encodeURIComponent(iso.split('-').reverse().join('/')));
       for (let page = 1; page <= (dated.includes('{page}') ? MaxPages : 1); page++) {
-        const found = await linksOn(dated.replace('{page}', String(page)));
+        // A page that can't be read (e.g. past the last one) doesn't lose the files found.
+        const found = await linksOn(dated.replace('{page}', String(page))).catch((error) => {
+          if (links.size === 0) throw error;
+          console.log(`${chain.key}: ${dated.replace('{page}', String(page))}: ${error.message}`);
+          return new Map();
+        });
         const before = links.size;
         for (const [name, link] of found) links.set(name, link);
         if (links.size === before) break;
