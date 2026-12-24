@@ -907,17 +907,31 @@ const Locators = {
   },
 };
 
-// Each chain's list, read once a run (a failed one: none, the other ways are used).
+// Each chain's list, read once a run and published (locators/<key>.json): some sites
+// refuse GitHub's computers, so its run uses the copy saved by the run at home. No list
+// and no copy: none, the other ways are used.
 const locatorLists = new Map();
+const locatorSaved = new Map();
 async function locatorList(chain) {
   if (!chain.locator || !Locators[chain.locator]) return [];
   if (!locatorLists.has(chain.key)) {
     locatorLists.set(
       chain.key,
-      Locators[chain.locator]().catch((error) => {
-        console.log(`${chain.key}: its branch list couldn't be read (${error.message})`);
-        return [];
-      })
+      Locators[chain.locator]()
+        .then((list) => {
+          if (list.length === 0) throw new Error('no branches in it');
+          locatorSaved.set(chain.key, { savedAt: report.builtAt, branches: list });
+          return list;
+        })
+        .catch(async (error) => {
+          const last = await readPrevious(`locators/${chain.key}.json`);
+          locatorSaved.set(chain.key, { ...last, error: error.message });
+          console.log(
+            `${chain.key}: its branch list couldn't be read (${error.message})` +
+              (last ? `, using the copy from ${last.savedAt}` : '')
+          );
+          return last?.branches ?? [];
+        })
     );
   }
   return locatorLists.get(chain.key);
@@ -1673,6 +1687,19 @@ await fs.writeFile(
     })),
   })
 );
+// The chains' own branch lists: every one, also of chains this run doesn't read (at
+// home: Shufersal's, for GitHub's run).
+await fs.mkdir(new URL('./locators/', OUT), { recursive: true });
+report.locators = {};
+for (const chain of config.chains.filter((each) => each.locator)) {
+  await locatorList(chain);
+  const { error, ...saved } = locatorSaved.get(chain.key) ?? { error: 'never read' };
+  report.locators[chain.key] = { savedAt: saved.savedAt, branches: saved.branches?.length ?? 0, error };
+  if (saved.branches) {
+    await fs.writeFile(new URL(`./locators/${chain.key}.json`, OUT), JSON.stringify(saved));
+  }
+}
+console.log('Chains\' own branch lists:', report.locators);
 // The cities' centers found so far (so they aren't searched for again).
 await fs.writeFile(
   new URL('./places.json', OUT),
@@ -1734,7 +1761,7 @@ try {
 report.groceries = { count: osmShops.length, fresh: foundShops !== null };
 report.searchedMinutes = Math.round(searchedMs / 60_000);
 report.located = Object.fromEntries(
-  ['manual', 'address', 'store', 'area', 'unknown'].map((how) => [
+  ['manual', 'chain', 'address', 'store', 'area', 'unknown'].map((how) => [
     how,
     branches.filter((branch) => branch.located === how).length,
   ])
