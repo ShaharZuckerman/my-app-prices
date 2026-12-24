@@ -445,8 +445,22 @@ async function cerberus(chain) {
     password: chain.password,
     secure: false,
   });
-  const folder = chain.folder ? `/${chain.folder}/` : '/';
-  const names = (await client.list(folder)).map((file) => file.name);
+  let folder = chain.folder ? `/${chain.folder}/` : '/';
+  let names = (await client.list(folder)).map((file) => file.name);
+  // Its folder has none of its files (moved?): the main folder, then each folder in it.
+  const hasFiles = (list) => list.some((name) => /^(Price|Promo|Stores)/i.test(name) && name.includes(chain.chainId));
+  if (chain.folder && !hasFiles(names)) {
+    const top = await client.list('/');
+    console.log(`${chain.key}: nothing in ${folder}; the main folder has: ${top.slice(0, 20).map((file) => file.name + (file.isDirectory ? '/' : '')).join(', ') || '(nothing)'}`);
+    const places = ['/', ...top.filter((file) => file.isDirectory).map((file) => `/${file.name}/`)];
+    for (const place of places) {
+      const list = (place === '/' ? top : await client.list(place).catch(() => [])).map((file) => file.name);
+      if (!hasFiles(list)) continue;
+      console.log(`${chain.key}: its files are in ${place}`);
+      [folder, names] = [place, list];
+      break;
+    }
+  }
   console.log(`${chain.key}: ${names.length} files on the server`);
   if (names.length <= 20) console.log(`${chain.key}: files: ${names.join(", ")}`);
   // For report.json: what the files are called (to see why a branch's file isn't found).
