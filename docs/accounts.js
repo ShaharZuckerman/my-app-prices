@@ -33,7 +33,7 @@ function firestore() {
   const d = state.app;
   if (!d) return { used: null, note: 'sign in under “Users and their lists” to measure it', reads: '' };
   const enc = new TextEncoder();
-  let docs = 0, bytes = 0;
+  let docs = 0, bytes = 0, photos = 0, photoBytes = 0;
   const add = (o, path) => { docs++; bytes += enc.encode(JSON.stringify(o)).length + path.length + 32; };
   d.users.forEach((u) => add(u, 'users/xxxxxxxxxxxxxxxxxxxxxxxxxxxx'));
   d.households.forEach((h) => {
@@ -42,13 +42,22 @@ function firestore() {
     [['members', members], ['items', items], ['purchases', purchases]].forEach(([name, list]) =>
       list.forEach((x) => add(x, `households/xxxxxxxxxxxxxxxxxxxx/${name}/xxxxxxxxxxxxxxxxxxxx`)));
   });
-  return { used: bytes, docs, note: `${docs.toLocaleString()} documents (estimate)`, reads: docs };
+  // Receipt photos: this page can't open them (members only), but each purchase says how
+  // many it has and their size (older ones don't: about 0.2 MB each).
+  d.households.forEach((h) => h.purchases.forEach((p) => {
+    const n = p.photos?.length ?? 0;
+    photos += n;
+    photoBytes += p.photosSize ?? n * 200_000;
+  }));
+  return { used: bytes + photoBytes, docs,
+    note: `${docs.toLocaleString()} documents and ${photos.toLocaleString()} receipt photos (${(photoBytes / 1e6).toFixed(1)} MB; deleted after a year), estimate`,
+    reads: docs };
 }
 
 function draw() {
   const fs = firestore();
   const rows = [
-    ['🔥', 'Firebase · Firestore', 'The data: users, households, lists, purchases, saved carts, recipes',
+    ['🔥', 'Firebase · Firestore', 'The data: users, households, lists, purchases, receipt photos, saved carts, recipes',
       gauge(fs.used, 1 * GiB, fs.note) + (fs.used == null ? '' : `<div class="mute">Free also allows 50,000 reads, 20,000 writes and 20,000 deletes a day. Opening the Users section just now read ${fs.reads.toLocaleString()} documents; today’s total is in the Firebase console → Usage.</div>`),
       'https://console.firebase.google.com/', 'Free (Spark): 1 GiB stored. Over it, writing stops until you upgrade.'],
     ['🔑', 'Firebase · Authentication', 'Sign-in accounts',
