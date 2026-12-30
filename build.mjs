@@ -1225,6 +1225,43 @@ function dayNumber(when) {
   return digits.length === 8 ? Number(digits) : 0;
 }
 
+// "השני ב-50% הנחה", "והשני בחצי", "השני ב-10 ₪": what the second one costs. (Not "השני 2 ב
+// 28.90", a plain 2 for 28.90, nor "שניצל", "12 שנים".)
+const SecondOne =
+  /(?<=^|[\s/*])ו?ה?שני(?:יה|ה)?\s*ב\s*-?\s*(?:(חצי)|(%?)\s*(\d+(?:\.\d+)?)\s*(%|₪|ש"?ח)?\s*(ב?הנחה)?)/g;
+// "1+1", "2+1 הזול", "3+1 מתנה": free ones. (Not "25+40" tea bags, or "1+4 ב9.90" with a price.)
+const FreeOnes = /(?:^|[^\d+.])([1-4])\s*\+\s*([1-3])(?![\d+.])/;
+const HasPrice = /ב\s*-?\s*\d/;
+
+/**
+ * A deal on buying several that its file gives as if it were on fewer (Super-Pharm and Tiv
+ * Taam say 1 and some price for "the second one at 50%"; Mahsanei Hashuk 2 for "2+1"), read
+ * from its words: how many, and how many times the price of one they cost (plus `add`).
+ * Null: not such a deal, its numbers are right. 'unclear': it is, but the words don't say
+ * how much ("השני ב 30%": 30% off, or 30% of the price?), so it isn't counted.
+ */
+function severalOf(description, count) {
+  const seconds = [...description.matchAll(SecondOne)];
+  for (const [, half, before, amount, unit, off] of seconds) {
+    if (half) return { count: 2, times: 1.5, add: 0 };
+    const value = Number(amount);
+    if (unit === '%' || before) {
+      if (value > 0 && value < 100 && (off || value === 50)) {
+        return { count: 2, times: 2 - value / 100, add: 0 };
+      }
+    } else if (unit) return { count: 2, times: 1, add: value };
+  }
+  if (seconds.length > 0) return 'unclear';
+  const free = FreeOnes.exec(description);
+  if (free && !HasPrice.test(description)) {
+    const [one, other] = [Number(free[1]), Number(free[2])];
+    const paid = Math.max(one, other);
+    // (Already right when the file counts the free ones too: "1+1", 2 for the price of one.)
+    if (count === paid) return { count: one + other, times: paid, add: 0 };
+  }
+  return null;
+}
+
 /**
  * A branch's deals (see above), from its promotions and its own prices
  * (barcode → price, the barcode as in its price file).
@@ -1267,37 +1304,43 @@ function dealsOf(promos, ownPrices, stats = newDealStats()) {
       drop(promo.isWeighted ? 'weighedPartMinimum' : 'fractionalAmount');
       continue;
     }
+    // "The second one at 50%", "2+1": counted by its words.
+    const several = severalOf(promo.description, count);
+    if (several === 'unclear' || (several && promo.isWeighted)) { drop('unclearSecond'); continue; }
+    const amount = several ? several.count : count;
     // Why its products gave no deal (when none did): the last reason seen.
     let madeDeal = false;
     let why = 'notSoldHere';
     for (const item of promo.items) {
       const own = byPrice.get(stripZeros(item));
       if (!own || !(own.price > 0)) continue;
-      const total = percent
-        ? own.price * count * (1 - promo.discountRate / 100)
-        : promo.isWeighted
-          ? weighedTotal(promo, count)
-          : promo.discountedPrice;
-      if (!(total > 0) || total / count >= own.price - 0.005) {
+      const total = several
+        ? own.price * several.times + several.add
+        : percent
+          ? own.price * count * (1 - promo.discountRate / 100)
+          : promo.isWeighted
+            ? weighedTotal(promo, count)
+            : promo.discountedPrice;
+      if (!(total > 0) || total / amount >= own.price - 0.005) {
         why = 'notCheaper';
         continue;
       }
       // Not a price: a promotion's placeholder (1 agora for a gift or a linked product,
       // or a per-100 g figure on a weighed one), far under any real sale.
-      if (total < MinDealShare * own.price * count) {
+      if (total < MinDealShare * own.price * amount) {
         why = 'placeholderPrice';
         continue;
       }
       madeDeal = true;
-      const key = `${own.code}|${count}|${audience}|${minimum}`;
+      const key = `${own.code}|${amount}|${audience}|${minimum}`;
       const deal = [
         own.code,
-        count,
+        amount,
         Math.round(total * 100) / 100,
         dayNumber(promo.end),
         audience,
         minimum,
-        limitOf(promo.maxQty, count),
+        limitOf(promo.maxQty, amount),
         // The chain's own words for it (shown in the app as written).
         promo.description.replace(/\s+/g, ' ').trim(),
       ];
@@ -1308,7 +1351,7 @@ function dealsOf(promos, ownPrices, stats = newDealStats()) {
     stats.kept.add(promoKey(promo));
     // Kept, but something the promotion says is lost on the way (see newDealStats).
     const simplified = (reason) => noteDeal(stats, 'simplified', reason, promo);
-    if (count > 1 && promo.items.length > 1) simplified('mixAndMatch');
+    if (amount > 1 && promo.items.length > 1) simplified('mixAndMatch');
     if ((promo.groups ?? 0) > 1) simplified('severalGroups');
   }
   return [...best.values()];
@@ -1336,7 +1379,8 @@ function weighedTotal(promo, kg) {
  * test, bags, a coupon in words), fractionalAmount (1.5 of something not weighed),
  * weighedPartMinimum (a minimum weight that isn't whole kg, "1.5 kg for ₪45"),
  * notSoldHere (none of its products has a price in the branch), notCheaper (not
- * under the shelf price), placeholderPrice (₪0.01 and such). `simplified`: kept, but
+ * under the shelf price), placeholderPrice (₪0.01 and such), unclearSecond ("the second one
+ * at 30%": off, or of the price?). `simplified`: kept, but
  * a condition is lost — mixAndMatch (several products, "any 3 for ₪20", shown per product), severalGroups
  * (only the first group's conditions read). `notNow`: over or not started yet.
  */
