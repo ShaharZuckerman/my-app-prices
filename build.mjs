@@ -1196,8 +1196,13 @@ const MaxDealProducts = 300;
 // A deal under this share of the shelf price isn't a price (₪0.01 'prices' of gift
 // and linked-product promotions: Keshet Teamim, Fresh Market, Stop Market…).
 const MinDealShare = 0.05;
-// Not a real deal: tests, bag sales, coupons.
-const NotADeal = /טסט|test|שקי(ו)?ת|קופון/i;
+// Not a deal for whoever comes in, whatever the file says ("everyone", club 0): tests, bag
+// sales, coupons, a gift for adding a credit card to the chain's app ("ק. עידוד הוספת אשראי
+// בן&גריס ב10" at Yellow: ₪36.90 at the till), its staff's meals ("כריך לעובד"; not "מעובד",
+// processed meat), and Yellow's "…AR" ones ("/טויקס מרס ב2AR": ₪2 instead of ₪9.90 in every
+// branch, with no word of who gets it).
+const NotADeal =
+  /טסט|test|שקי(ו)?ת|קופון|הוספת אשראי|(^|[\s-])ל?עובד(י|ים)?(?![א-ת])|^\/.*AR$/i;
 
 // For whom, as written in the deals file.
 const DealAudience = { everyone: 0, club: 1, creditCard: 2 };
