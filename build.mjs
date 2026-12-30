@@ -1231,7 +1231,8 @@ const SecondOne =
   /(?<=^|[\s/*])ו?ה?שני(?:יה|ה)?\s*ב\s*-?\s*(?:(חצי)|(%?)\s*(\d+(?:\.\d+)?)\s*(%|₪|ש"?ח)?\s*(ב?הנחה)?)/g;
 // "1+1", "2+1 הזול", "3+1 מתנה": free ones. (Not "25+40" tea bags, or "1+4 ב9.90" with a price.)
 const FreeOnes = /(?:^|[^\d+.])([1-4])\s*\+\s*([1-3])(?![\d+.])/;
-const HasPrice = /ב\s*-?\s*\d/;
+// ("ב" at the start of a word: "קבב 400 ג" isn't a price.)
+const HasPrice = /(?<![א-ת])ב\s*-?\s*\d/;
 
 /**
  * A deal on buying several that its file gives as if it were on fewer (Super-Pharm and Tiv
