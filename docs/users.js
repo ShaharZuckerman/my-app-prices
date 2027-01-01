@@ -1,5 +1,7 @@
 // The Users section: needs the manager's sign-in (an app account listed in `admins` in Firestore).
 // Everything is read live and kept only in memory: nothing is saved in the browser but the sign-in.
+import { isMedicine } from './medicine.js';
+
 const CONFIG = {
   apiKey: 'AIzaSyDSWFkKCR_5fK1Lh6F3Qepxqb-rNu0Mm24',
   authDomain: 'my-app-a1267.firebaseapp.com',
@@ -85,6 +87,31 @@ async function load(s) {
   return { users, households: detailed };
 }
 
+/**
+ * Medicines and the like are private: taken out as soon as the data arrives, before anything is
+ * counted, searched or shown (and the receipts' links, which open the whole receipt).
+ */
+function withoutPrivate(data) {
+  const clean = (items, store) => (items || []).filter((i) => !isMedicine(String(i?.name ?? ''), store, i?.category));
+  return { ...data, households: data.households.map((h) => ({
+    ...h,
+    items: clean(h.items),
+    purchases: h.purchases.map(({ receiptLink, ...p }) => ({ ...p, digital: !!receiptLink, items: clean(p.items, p.store) })),
+  })) };
+}
+
+/** A receipt (read from a link or a photo), or a list closed in the store. */
+const isReceipt = (p) => !!(p.fromReceipt || p.digital || p.store);
+const amount = (i) => (i.weightKg ? ` ${+i.weightKg.toFixed(3)} kg` : i.quantity > 1 ? ` ×${i.quantity}` : '');
+
+/** One closed list or receipt: a line, which opens to everything that was on it. */
+function purchaseRow(p, open) {
+  const day = p.closedAt ? new Date(p.closedAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '–';
+  return `<details class="trip"${open ? ' open' : ''}><summary>${isReceipt(p) ? '🧾' : '🛒'} <b>${day}</b>
+    <span class="mute"> · <bdi>${esc(isReceipt(p) ? p.store || 'receipt' : 'list')}</bdi> · ${p.items.length} item${p.items.length === 1 ? '' : 's'}${typeof p.total === 'number' ? ' · ₪' + p.total.toFixed(2) : ''}</span></summary>
+    <ul>${p.items.map((i) => `<li><bdi>${esc(i.emoji || '')} ${esc(i.name)}${esc(amount(i))}</bdi>${typeof i.price === 'number' ? ` · ₪${i.price.toFixed(2)}` : ''} <span class="mute small">${esc(i.category || '')}</span></li>`).join('') || '<li class="mute">Nothing to show.</li>'}</ul></details>`;
+}
+
 function summarize(data) {
   const now = Date.now();
   const hs = data.households.map((h) => {
@@ -93,7 +120,7 @@ function summarize(data) {
     return { ...h, last, inCart, createdMs: toMs(h.createdAt), recent: last > now - 30 * DAY };
   });
   const purchases = hs.reduce((n, h) => n + h.purchases.length, 0);
-  const receipts = hs.reduce((n, h) => n + h.purchases.filter((p) => p.fromReceipt).length, 0);
+  const receipts = hs.reduce((n, h) => n + h.purchases.filter(isReceipt).length, 0);
   const recentPurchases = hs.reduce((n, h) => n + h.purchases.filter((p) => (p.closedAt || 0) > now - 30 * DAY).length, 0);
   const items = hs.reduce((n, h) => n + h.items.length, 0);
   const members = hs.reduce((n, h) => n + h.members.length, 0);
@@ -103,47 +130,76 @@ function summarize(data) {
     active: hs.filter((h) => h.recent).length };
 }
 
-function show(data) {
+function show(all) {
+  const data = withoutPrivate(all);
   window.dispatchEvent(new CustomEvent('appdata', { detail: data }));
   const S = summarize(data);
   const tiles = [
     [data.users.length, 'users'], [S.hs.length, 'households'],
     [(S.members / Math.max(1, S.hs.length)).toFixed(1), 'members per household'],
-    [S.active, 'active households (30 days)'], [S.purchases, 'purchases saved'], [S.recentPurchases, 'purchases in 30 days'],
-    [S.receipts, 'from receipts'], [S.items, 'items on lists now'],
+    [S.active, 'active households (30 days)'], [S.purchases - S.receipts, 'closed lists'], [S.receipts, 'receipts'],
+    [S.recentPurchases, 'lists and receipts in 30 days'], [S.items, 'items on lists now'],
     [(S.items / Math.max(1, S.hs.length)).toFixed(1), 'items per list'],
     [S.joined30, 'new households (30 days)'], ['₪' + Math.round(S.spent).toLocaleString(), 'receipt totals saved'],
   ];
   box.innerHTML = `<div class="tiles">${tiles.map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
-    <input id="find" class="find" type="search" placeholder="Search a household, member or item…">
+    <input id="find" class="find" type="search" placeholder="Search a household, member, store or item (also in past lists)…">
+    <div class="chips" id="kinds"><button data-kind="all" class="on">All</button><button data-kind="lists">🛒 Closed lists</button><button data-kind="receipts">🧾 Receipts</button></div>
     <div id="households"></div>
-    <p class="mute" style="font-size:12px"><button id="out">Sign out</button> Visible only to you, read live, not stored.</p>`;
+    <p class="mute" style="font-size:12px"><button id="out">Sign out</button> Visible only to you, read live, not stored. Medicines and health products are left out everywhere here.</p>`;
   const list = document.getElementById('households');
-  const draw = (q) => {
-    const needle = q.trim().toLowerCase();
-    const rows = S.hs.filter((h) => !needle || JSON.stringify([h.name, h.members.map((m) => m.name), h.items.map((i) => i.name)]).toLowerCase().includes(needle))
-      .sort((a, b) => b.last - a.last || b.createdMs - a.createdMs);
-    list.innerHTML = rows.map((h) => `<details class="house">
-      <summary><span class="dot ${h.last > Date.now() - 7 * DAY ? 'ok' : h.recent ? 'warn' : 'bad'}"></span><b>${esc(h.name || 'Household')}</b>
-        <span class="mute"> · ${h.members.length} member${h.members.length === 1 ? '' : 's'} · ${h.items.length} on the list · ${h.purchases.length} purchase${h.purchases.length === 1 ? "" : "s"} · last ${rel(h.last)}</span></summary>
+  const find = document.getElementById('find');
+  let kind = 'all';
+  const draw = () => {
+    const needle = find.value.trim().toLowerCase();
+    const has = (...texts) => texts.some((x) => String(x ?? '').toLowerCase().includes(needle));
+    const ofKind = (p) => kind === 'all' || (kind === 'receipts') === isReceipt(p);
+    const rows = S.hs.map((h) => {
+      const past = h.purchases.filter(ofKind).sort((a, b) => (b.closedAt || 0) - (a.closedAt || 0));
+      // Searching: a household or member by name shows everything; an item or a store, only where it is.
+      const whole = !needle || has(h.name, ...h.members.map((m) => m.name));
+      const found = whole ? past : past.filter((p) => has(p.store, ...p.items.map((i) => i.name)));
+      const now = whole ? h.items : h.items.filter((i) => has(i.name));
+      return { h, past: found, now, searched: !whole, shown: whole || found.length > 0 || now.length > 0 };
+    }).filter((r) => r.shown).sort((a, b) => b.h.last - a.h.last || b.h.createdMs - a.h.createdMs);
+    // What's open stays open when the list is drawn again.
+    const opened = new Set([...list.querySelectorAll('details.house[open]')].map((d) => d.dataset.id));
+    list.innerHTML = rows.map(({ h, past, now, searched }) => `<details class="house" data-id="${esc(h.id)}"${searched || opened.has(h.id) ? ' open' : ''}>
+      <summary><span class="dot ${h.last > Date.now() - 7 * DAY ? 'ok' : h.recent ? 'warn' : 'bad'}"></span><b><bdi>${esc(h.name || 'Household')}</bdi></b>
+        <span class="mute"> · ${h.members.length} member${h.members.length === 1 ? '' : 's'} · ${h.items.length} on the list · ${h.purchases.filter((p) => !isReceipt(p)).length} closed · ${h.purchases.filter(isReceipt).length} receipts · last ${rel(h.last)}</span></summary>
       <div class="inner"><p class="mute">Created ${when(h.createdMs)} · Members: ${h.members.map((m) => esc(m.name || '?') + ` (joined ${when(toMs(m.joinedAt))})`).join(', ') || '–'}</p>
-      <h3>List now (${h.items.length})</h3>
-      ${h.items.length ? `<ul>${h.items.map((i) => `<li>${esc(i.emoji || '')} ${esc(i.name)}${i.quantity > 1 ? ' ×' + i.quantity : ''}${i.inCart ? ' <span class="pill">in cart</span>' : ''} <span class="mute">${esc(i.category || '')}</span></li>`).join('')}</ul>` : '<p class="mute">Empty.</p>'}
-      <h3>Last purchases</h3>
-      ${h.purchases.length ? `<ul>${[...h.purchases].sort((a, b) => (b.closedAt || 0) - (a.closedAt || 0)).slice(0, 5).map((p) => `<li>${when(p.closedAt)} · ${esc(p.store || (p.fromReceipt ? 'receipt' : 'cart'))} · ${(p.items || []).length} items${typeof p.total === 'number' ? ' · ₪' + p.total.toFixed(2) : ''}</li>`).join('')}</ul>` : '<p class="mute">None yet.</p>'}
+      <h3>List now (${now.length})</h3>
+      ${now.length ? `<ul>${now.map((i) => `<li><bdi>${esc(i.emoji || '')} ${esc(i.name)}${esc(amount(i))}</bdi>${i.inCart ? ' <span class="pill">in cart</span>' : ''} <span class="mute small">${esc(i.category || '')}</span></li>`).join('')}</ul>` : '<p class="mute">Empty.</p>'}
+      <h3>${{ all: 'Closed lists and receipts', lists: 'Closed lists', receipts: 'Receipts' }[kind]} (${past.length})</h3>
+      ${past.map((p) => purchaseRow(p, searched && past.length <= 3)).join('') || '<p class="mute">None.</p>'}
       </div></details>`).join('') || '<p class="mute">No match.</p>';
   };
-  draw('');
-  document.getElementById('find').addEventListener('input', (e) => draw(e.target.value));
+  draw();
+  find.addEventListener('input', draw);
+  document.getElementById('kinds').addEventListener('click', (e) => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    kind = button.dataset.kind;
+    for (const each of e.currentTarget.children) each.classList.toggle('on', each === button);
+    draw();
+  });
   document.getElementById('out').onclick = async () => { if (fb) await fb.signOut(fb.auth); else location.search = ''; };
 }
 
 function demoData() {
   const now = Date.now();
+  const item = ([name, category, price, quantity = 1]) => ({ name, category, quantity, emoji: '🛒', ...(price && { price }) });
+  const list = (d, ...items) => ({ closedAt: now - d * DAY, items: items.map(item) });
+  const receipt = (d, store, total, ...items) => ({ ...list(d, ...items), store, total, fromReceipt: true });
   const mk = (name, ms, items, purchases) => ({ id: name, name, createdAt: now - 40 * DAY, members: ms.map((m) => ({ name: m, joinedAt: now - 30 * DAY })),
-    items: items.map((n, i) => ({ id: String(i), name: n, emoji: '🛒', category: 'Pantry', quantity: 1 })),
-    purchases: purchases.map((d) => ({ closedAt: now - d * DAY, items: [1, 2, 3], total: 120 + d, fromReceipt: d % 2 === 0, store: 'שופרסל' })) });
-  return { users: [{}, {}, {}, {}], households: [mk('Demo household A', ['Dana', 'Lee'], ['Milk', 'Tuna', 'Bread'], [1, 5, 9]), mk('Demo household B', ['Sam'], ['Eggs'], [40]) ] };
+    items: items.map((each, i) => ({ id: String(i), ...item(each) })), purchases });
+  return { users: [{}, {}, {}, {}], households: [
+    mk('Demo household A', ['Dana', 'Lee'], [['חלב', 'Dairy & Eggs', 0, 2], ['טונה', 'Pantry'], ['אקמול', 'Personal Care']], [
+      list(1, ['לחם אחיד', 'Bakery'], ['עגבניות', 'Fruits & Vegetables'], ['ביצים L', 'Dairy & Eggs', 0, 2]),
+      receipt(1, 'שופרסל דיל', 41.3, ['לחם אחיד פרוס', 'Bakery', 7.9], ['ביצים L 12', 'Dairy & Eggs', 33.4, 2]),
+      receipt(5, 'סופר-פארם', 60.8, ['שמפו פינוק 700 מל', 'Personal Care', 15.9], ['אקמול 500 מ"ג 20 קפליות', 'Personal Care', 22.9], ['נורופן', 'Other', 22]),
+      list(12, ['קפה', 'Sweets & Hot Beverages']) ]),
+    mk('Demo household B', ['Sam'], [['ביצים', 'Dairy & Eggs']], [list(40, ['אורז', 'Pantry'])]) ] };
 }
 
 start();
